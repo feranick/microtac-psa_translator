@@ -54,18 +54,78 @@ what it can set and read back, what it cannot.
 - FLEX's Application panel: Database (Open Database for Recall, Change Database, Create New Database); Open Analyzer
   (**Sync Analyzer, S3500 Series Analyzer, Wave DLS Analyzer**: FLEX drives all three families); Application (Exit,
   Help, About); Configuration (Hardware Configuration, Configure Data View); Security.
-- To find out: which analyzer this PC drives (sets `instrument_name`); whether FLEX offers an API, automation or
-  scripting (the folder `other`), or only its user interface; where its database lives and in what format
-  (results can be read from it after a run, as dsxt reads its `.dsx` files); what FLEX's Security section enforces
-  (accounts in FLEX itself, beside labt's).
+- To find out: which analyzer this PC drives (sets `instrument_name`); where FLEX's database lives and in what
+  format; what FLEX's Security section enforces (accounts in FLEX itself, beside labt's).
 
-The documents on how to reach the software (the folder `other`, with its APIs) are not in the repository
-yet. Step 8 starts from them: into `docs/vendor/`, then this section, in GUIDE.md section 3's order (an SDK or API
-first, then the software's scripting, its user interface last).
+**2026-12-15, FLEX's own folder** (Nicola's copy of `C:\Microtrac\FLEX 12.2.0`, with its 44 manuals, the
+databases, the logs and the configuration):
+
+- **The analyzer**: an S3000-family bench (FLEX's configuration: `bench_type` 14, bench on COM1, the Sample Delivery
+  Controller (SDC) installed, the ASVR on COM2; its error log has `S3000_COLLECT_STATUS_CODES_CANCELLED`, and "not
+  found" for the Sync and Wave analyzers). Most likely an **S3500 series** analyzer with the SDC (wet): to confirm at
+  the PC (its label, Hardware Configuration).
+- **FLEX**: a .NET Framework 4.7.2 WinForms program (`FLEXUserInterface.exe`), with MATLAB components for the
+  calculations. No published API, no network service, no scripting.
+- **FLEX Remote Control**, a documented FLEX feature: another program sends one-byte commands to FLEX over RS-232
+  (Title and sample IDs, Set Zero, Run, Sample Loading, the SDC's Fill, Drain, Rinse, Flow, Ultrasonic, Dilute, and
+  data requests), and FLEX answers each (`K`, `N`, `L`, `E`, `D`). Its own document ("Microtrac FLEX Remote Control")
+  is not among the manuals; what psat found is in `docs/flex_remote_control.md`, read from the configuration pages of
+  the User Manual and from FLEX 12.2.0's program itself. **Local control comes first**: any button a person presses
+  in FLEX makes it answer `L` to every remote command until `R` is sent.
+- **Results**: FLEX's Auto-Export, already on at this PC, writes every measurement to
+  `C:\Microtrac\FLEX 12.2.0\ExportData\MTData_<date>_<time>.DAT` in the "Importable" format (everything the
+  database holds for it: User Manual, Appendices A and B). The databases are Access `.MDB` files
+  (`C:\Microtrac\FLEX 12.2.0\Databases`, one per project); `config.mdb` holds the hardware and measurement SOPs.
+- FLEX's log, `C:\Microtrac\FLEX 12.2.0\Logs\Flex-<yyyymmdd>.log` (start, close, USB errors), and its error log,
+  `FlexErrorLog<yyyy>.log`.
+
+**Decided (2026-12-15)**, GUIDE.md section 3's order:
+
+1. **The control surface is FLEX Remote Control** (the software's own way to be driven: section 3's second case,
+   like ls6t's scripting), not UI Automation. psat talks to it through a serial link between two ports of the same
+   PC (a virtual null-modem pair such as com0com; or two USB-serial adapters and a null-modem cable): FLEX listens on
+   one, psat (pyserial) opens the other. A serial port is not tied to a desktop session, so the bridge may not be
+   needed (to try over SSH first: GUIDE.md section 3); FLEX itself runs in the desktop, with its live measurement
+   display open and Remote Control enabled.
+2. **A study's result is FLEX's own exported file** (the `.DAT` written after the measurement, parsed by psat),
+   read back, never what psat asked; the `7` requests only for a quick look.
+3. **`L` is a person at FLEX**: psat reports it and stops. It never sends `R` by itself: taking control back from a
+   person is a go-ahead of its own.
+4. The simulator speaks the same protocol (bytes in, `K`/`N`/`L`/`D`/`E` out, an exported file written), so the
+   runner and its tests use the same code as the instrument (pyserial's `loop://` in the tests).
+5. **Microtrac's manuals stay out of the repository** (it is public, and they are Microtrac's): they are on the PC,
+   in `C:\Microtrac\FLEX 12.2.0\Manuals`; `docs/` holds psat's own notes on them.
+6. **Ask Microtrac for "Microtrac FLEX Remote Control"**: the commands' documentation, and whether they hold for
+   later FLEX versions.
+
+**To find at the PC** (phase 1, before any code that sends a command):
+
+- the analyzer's model and serial number; whether the SDC is the wet sample handling used;
+- a free pair of COM ports for the link (com0com installed as an Administrator: a signed driver); FLEX's Remote
+  Control tab set to one of them, 115200 baud, delimiter CR LF;
+- whether Remote Control stays enabled across FLEX restarts, or is enabled each time (Tools menu);
+- `1` answered `K` from psat's side, over SSH as well as at the desktop;
+- when `K` arrives for `4` (Run) and `3` (Set Zero): at the start or the end of the measurement; how long each takes;
+- what `7`01-09 return for a recalled measurement, beside FLEX's own tables (a screenshot each);
+- the newest exported `.DAT` beside the same measurement in FLEX (Appendix A's layout).
 
 ## 2. The study kinds
 
 TEMPLATE: the kinds a person will ask for, their keys and units, which need the go-ahead.
+
+**Proposed (2026-12-15), to settle after phase 1**, read-only first (NEW_TRANSLATOR.md step 10):
+
+| Kind | What | Go-ahead |
+|---|---|---|
+| `diagnostics` | the admin's: FLEX running, Remote Control answering (`1`), local control or not, the newest export | no |
+| `last_result` | the newest exported measurement, parsed: identifiers, SOP, the distribution (size, % channel, % passing), the percentiles and summary values, in FLEX's units | no |
+| `identify` | sets Title, Sample ID 1 and 2 (`0`, `8`, `9`), read back from the next export | no (nothing moves) |
+| `set_zero` | the background (`3`): the SDC circulates the carrier | yes |
+| `measure` | Set Zero if asked, then Run (`4`) with the current SOP; the result is its export, matched by time and identifiers | yes |
+| `sdc` | Fill, Drain, Rinse, Flow on/off, Ultrasonic, Dilute (`2` + c) | yes |
+
+The SOP is chosen in FLEX by a person (Remote Control has no command for it): psat reports which one each result
+used.
 
 ## 3. Phases at the instrument
 
