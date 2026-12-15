@@ -1,0 +1,14 @@
+# Changes here will be overwritten by Copier (copier update); do not edit by hand
+_commit: 2026.12.15.5
+_src_path: https://github.com/feranick/lab_translator.git
+author: Nicola Ferralis
+instrument_name: Microtrac PSA
+labt_version: 2026.12.15.5
+package: psa_translator
+port: 8943
+prefix: PSAT
+repo: https://github.com/feranick/microtac-psa_translator
+software: FLEX
+title: the PSA
+tool: psat
+version: 2026.12.15.1
