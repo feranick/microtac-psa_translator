@@ -2,7 +2,13 @@
 
 **Pilot, 2026-12-16.** Test a dedicated SerialLoom virtual null-modem pair on the Windows PC.
 The examples put FLEX Remote Control on COM5 and the probe on COM6.
-Keep COM1 (analyzer) and COM2 (ASVR) reserved. Record the original FLEX settings before the test.
+Reserve all existing instrument ports. The live PSA PC has its Microtrac Sync analyzer on COM3;
+the earlier service archive used COM1 for an analyzer and COM2 for an ASVR.
+Record the original FLEX settings before the test.
+
+**Live check, 2026-12-16:** the verified pilot pair is **COM4 for FLEX and COM5 for the probe**.
+It passed both directions from the desktop and over SSH with Secure Boot enabled. Use these
+actual port names on this PC in place of the examples below. See the [commissioning record](commissioning.md).
 
 ## Windows deployment
 

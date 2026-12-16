@@ -1,0 +1,181 @@
+{
+  "schema": 3,
+  "model": "Sync",
+  "flex": "12.2.0",
+  "date": "2026-12-16",
+  "source": "flex_remote_control.md",
+  "evidence": "commissioning.md",
+  "plan": "../TESTING.md",
+  "wire": {
+    "encoding": "ASCII opcode. For 7 use one binary selector byte. tx_hex gives the entire request for each table.",
+    "display_capture": "../psa_translator/sim/sync_display.json",
+    "terminator": "none",
+    "baud": 115200,
+    "format": "8N1",
+    "delimiter": "CR LF",
+    "preconditions": "Verified virtual pair, idle live display, Remote Control Active, no dialogs, pending traffic or other client",
+    "on_uncertainty": "Stop, preserve evidence, no retry or automatic R",
+    "agent_raw_serial_access": false,
+    "display_workflow": {
+      "kind": "display_result",
+      "sequence": ["1", "701", "702", "703", "704", "705", "706", "707", "708"],
+      "requires": "Reviewed profile with display.port and display.serial in instrument mode",
+      "record_id_available": false,
+      "test": "C5"
+    }
+  },
+  "cases": {
+    "R0": {
+      "kind": "read",
+      "workflow": "display_result",
+      "requires": "idle live display",
+      "check": "K only",
+      "authorization": "read_only"
+    },
+    "R1": {
+      "kind": "read",
+      "workflow": "display_result",
+      "requires": "known measurement",
+      "check": "FLEX loading factor",
+      "authorization": "read_only"
+    },
+    "R2": {
+      "kind": "read",
+      "workflow": "display_result",
+      "requires": "two known measurements",
+      "check": "labeled summary values",
+      "authorization": "read_only"
+    },
+    "R3": {
+      "kind": "read",
+      "workflow": "display_result",
+      "requires": "known measurement",
+      "check": "full tables against display and export",
+      "authorization": "read_only"
+    },
+    "R4": {
+      "kind": "read",
+      "workflow": "display_result",
+      "requires": "two known measurements",
+      "check": "identify all fields independently",
+      "authorization": "read_only"
+    },
+    "W1": {
+      "kind": "write",
+      "workflow": "set_identifiers",
+      "requires": "scratch identifiers",
+      "check": "same field in display and export, restore originals",
+      "authorization": "operator"
+    },
+    "A1": {
+      "kind": "action",
+      "workflow": "set_zero",
+      "requires": "operator-approved background conditions",
+      "check": "completed background in FLEX, cannot undo",
+      "authorization": "operator"
+    },
+    "A2": {
+      "kind": "action",
+      "workflow": "measure",
+      "requires": "approved SOP and sample",
+      "check": "new stable matching export and completed run count, cannot undo",
+      "authorization": "operator"
+    },
+    "A3": {
+      "kind": "action",
+      "workflow": "sample_loading",
+      "requires": "approved loading conditions",
+      "check": "FLEX indication and final accessory state",
+      "authorization": "operator"
+    },
+    "A4": {
+      "kind": "action",
+      "workflow": "sdc",
+      "requires": "confirmed wet SDC and procedure",
+      "check": "operator verifies fluid and flow state, no automatic reversal",
+      "authorization": "operator"
+    },
+    "A5": {
+      "kind": "action",
+      "workflow": "unsupported",
+      "requires": "matching model or accessory",
+      "check": "blocked until applicable and commissioned",
+      "authorization": "operator"
+    },
+    "W3": {
+      "kind": "control",
+      "workflow": "handover",
+      "requires": "separate explicit handover",
+      "check": "verify local operator consent and resulting control state",
+      "authorization": "operator"
+    }
+  },
+  "commands": [
+    {"bytes":"1","argument":"","name":"ping","test":"R0","status":"verified","expected":"K","observed":{"reply":"K","seconds":2.001}},
+    {"bytes":"0","argument":"ASCII title, up to 30 bytes, trimmed","name":"set_title","test":"W1","status":"observed","expected":"K","observed":{"reply":"K","seconds":2.002}},
+    {"bytes":"8","argument":"ASCII text, limit unverified","name":"set_id_1","test":"W1","status":"observed","expected":"K","observed":{"reply":"K","seconds":2.001}},
+    {"bytes":"9","argument":"ASCII text, limit unverified","name":"set_id_2","test":"W1","status":"observed","expected":"K","observed":{"reply":"K","seconds":1.999}},
+    {"bytes":"3","argument":"","name":"set_zero","test":"A1","status":"observed","expected":"K or N","observed":{"reply":"K","seconds":39.023}},
+    {"bytes":"4","argument":"","name":"run","test":"A2","status":"observed","expected":"K","observed":{"reply":"S","seconds":43.436}},
+    {"bytes":":","argument":"","name":"sample_loading","test":"A3","status":"untested","expected":"K","observed":null},
+    {"bytes":"2;","argument":"","name":"fill","test":"A4","status":"blocked","expected":"K","observed":null},
+    {"bytes":"2<","argument":"","name":"drain","test":"A4","status":"blocked","expected":"K","observed":null},
+    {"bytes":"2=","argument":"","name":"dilute","test":"A4","status":"blocked","expected":"K","observed":null},
+    {"bytes":"2>","argument":"","name":"rinse","test":"A4","status":"blocked","expected":"K","observed":null},
+    {"bytes":"2?","argument":"","name":"ultrasonic","test":"A4","status":"blocked","expected":"K","observed":null},
+    {"bytes":"2@","argument":"","name":"flow_on","test":"A4","status":"blocked","expected":"K","observed":null},
+    {"bytes":"2A","argument":"","name":"flow_off","test":"A4","status":"blocked","expected":"K","observed":null},
+    {"bytes":"5","argument":"","name":"nanotrac_background","test":"A5","status":"inapplicable","expected":"K","observed":null},
+    {"bytes":"6","argument":"nn, two digits, range unverified","name":"load_autosampler","test":"A5","status":"blocked","expected":"K","observed":null},
+    {"bytes":"R","argument":"","name":"end_local_control","test":"W3","status":"untested","expected":"K","observed":null},
+    {"bytes":"7","argument":"","name":"loading_factor","test":"R1","status":"verified","expected":"K + data","observed":{"reply":"K","seconds":2.001,"fields":1},"label":"701","tx_hex":"37 01"},
+    {"bytes":"7","argument":"","name":"summary_mv","test":"R2","status":"observed","expected":"K + data","observed":{"reply":"K","seconds":2,"fields":1},"label":"702","tx_hex":"37 02"},
+    {"bytes":"7","argument":"","name":"summary_ma","test":"R2","status":"observed","expected":"K + data","observed":{"reply":"K","seconds":2.001,"fields":1},"label":"703","tx_hex":"37 03"},
+    {"bytes":"7","argument":"","name":"summary_mn","test":"R2","status":"observed","expected":"K + data","observed":{"reply":"K","seconds":2.001,"fields":1},"label":"704","tx_hex":"37 04"},
+    {"bytes":"7","argument":"","name":"percentiles","test":"R3","status":"observed","expected":"K + data","observed":{"reply":"K","seconds":2.002,"fields":20},"label":"705","tx_hex":"37 05"},
+    {"bytes":"7","argument":"","name":"size_percent_slots","test":"R3","status":"observed","expected":"K + data","observed":{"reply":"K","seconds":2,"fields":20},"label":"706","tx_hex":"37 06"},
+    {"bytes":"7","argument":"","name":"peaks","test":"R3","status":"observed","expected":"K + data","observed":{"reply":"K","seconds":2.001,"fields":18},"label":"707","tx_hex":"37 07"},
+    {"bytes":"7","argument":"","name":"channel_distribution","test":"R4","status":"observed","expected":"K + data","observed":{"reply":"K","seconds":2.001,"fields":150},"label":"708","tx_hex":"37 08"},
+    {"bytes":"7","argument":"","name":"zeta","test":"R4","status":"inapplicable","expected":"K + data","observed":null,"label":"709","tx_hex":"37 09"}
+  ],
+  "other_sources": [
+    {
+      "source": "FLEX saved SOP control",
+      "test": "R6",
+      "kind": "read",
+      "status": "verified",
+      "workflows": ["list_sops", "current_sop"],
+      "scope": "list_sops reads a snapshot. current_sop requires a live desktop bridge and open Measurement SOP window.",
+      "observed": {"base_sop": "CAFFE", "user_modified": true, "saved_names": 27, "at": "2026-12-16T13:11:19-05:00"},
+      "pending": ["C4 installed workflow and fresh chat"]
+    },
+    {
+      "source": "Four-block channel-only CSV",
+      "test": "R7",
+      "kind": "read",
+      "status": "verified",
+      "workflows": [],
+      "parser": "exports.parse_channel_table",
+      "scope": "Offline only. Eight archived tables, 50 channels each. No record ID or acquisition time."
+    },
+    {
+      "source": "FLEX confirmation dialog",
+      "test": "W2",
+      "kind": "write",
+      "status": "observed",
+      "workflows": [
+        "select_sop"
+      ]
+    },
+    {
+      "source": "MTData CSV",
+      "test": "R5",
+      "kind": "read",
+      "status": "observed",
+      "workflows": [
+        "last_result",
+        "result"
+      ]
+    }
+  ]
+}

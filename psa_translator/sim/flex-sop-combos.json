@@ -1,0 +1,14 @@
+[
+  {"count": 3, "items": [
+    {"index": 0, "text": "CAFFE"},
+    {"index": 1, "text": "COFFEE"},
+    {"index": 2, "text": "COFFEE_MYSTERY"}
+  ]},
+  {"count": 5, "items": [
+    {"index": 0, "text": ""},
+    {"index": 1, "text": "CAFFE"},
+    {"index": 2, "text": "COFFEE"},
+    {"index": 3, "text": "COFFEE_MYSTERY"},
+    {"index": 4, "text": "LAST USED"}
+  ]}
+]

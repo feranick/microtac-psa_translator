@@ -40,7 +40,8 @@ def study_format(kind: str | None = None) -> dict:
     allowed = (fr.get("effective") or {}).get("kinds") if fr.get("mode") == "user" else None
     if allowed is not None:
         allowed = [k for k in allowed if k not in S.ADMIN_KINDS]       # the admin's kinds are never a user's
-    go_ahead = [k for k in S.GO_AHEAD_KINDS if allowed is None or k in allowed]
+    go_ahead = [k for k in S.GO_AHEAD_KINDS if (allowed is None or k in allowed)
+                and (config.simulated() or k not in S.SIM_ONLY)]
     return {"format": S.describe(kind=kind, allowed_kinds=allowed), "limits": prof["limits"],
             "go_ahead_kinds": go_ahead, "status": status()}
 

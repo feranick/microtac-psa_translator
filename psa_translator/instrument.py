@@ -53,6 +53,22 @@ class Instrument:
         command could go into the dialog. TEMPLATE: list them (UI Automation, the software's own API)."""
         return []
 
+    def result(self, source: str | None, channels: bool) -> dict:
+        from .exports import read_result
+        return {"simulated": config.simulated(),
+                **read_result(config.export_dir(), source, channels=channels)}
+
+    def display_result(self, channels: bool, stopped) -> dict:
+        from .display import read
+        return read(channels=channels, stopped=stopped)
+
+    def list_sops(self, match: str) -> dict:
+        from .sops import list_sops
+        path = config.sop_snapshot()
+        if not path.is_file():
+            raise ValueError("No saved SOP list. Ask the administrator to configure PSAT_SOP_SNAPSHOT")
+        return {"simulated": config.simulated(), **list_sops(path, match)}
+
     def wait(self, seconds: float, stopped) -> dict:
         """The placeholder study kind `wait`: TEMPLATE: replace with the instrument's own measurement."""
         raise NotImplementedError
@@ -70,8 +86,48 @@ class Instrument:
         return {}
 
 
+class ExportReader(Instrument):
+    """Historical files, explicit display queries and readback of the open SOP window."""
+
+    def current_sop(self) -> dict:
+        from .bridge import Link
+        link = Link()
+        hb = link.heartbeat()
+        if not hb.get("alive") or hb.get("mode") != "instrument":
+            raise RuntimeError("Live SOP unknown. Open the psat session in the FLEX desktop first.")
+        answer = link.call("current_sop", timeout_s=25)
+        if answer.get("simulated") is not False:
+            raise RuntimeError("Live SOP unknown. The bridge did not confirm instrument mode.")
+        return answer
+
+    def status(self) -> dict:
+        available = config.export_dir().is_dir()
+        from . import profile
+        endpoint = profile.load()["display"]
+        return {"reachable": None, "simulated": False, "exports_available": available,
+                "display_configured": bool(endpoint.get("port") and endpoint.get("serial")),
+                "sop_snapshot_available": config.sop_snapshot().is_file(),
+                "why": "Status checks configuration only. Analyzer readiness and FLEX dialog state unknown.",
+                "warnings": [] if available else ["Check PSAT_EXPORT_DIR on the PSA PC."]}
+
+    def snapshot(self) -> dict:
+        return {**self.status(), "export_dir": str(config.export_dir())}
+
+
 class Simulated(Instrument):
     """The same verbs, answered from out/sim_instrument.json: any computer, no instrument."""
+
+    def current_sop(self) -> dict:
+        import json
+        from . import sops
+        state = self._state()
+        if not state.get("chooser_open", True):
+            raise RuntimeError("Live SOP unknown. Check the open Measurement SOP window in FLEX.")
+        read = sops.current({"base_sop": state.get("base_sop", "CAFFE"),
+                             "user_modified": state.get("user_modified", True),
+                             "observed_at": "2026-12-16T13:11:19-05:00",
+                             "lists": json.loads(config.sop_snapshot().read_bytes())})
+        return {**read, "source": "simulated SOP chooser", "simulated": True}
 
     def _path(self):
         return config.out_dir() / "sim_instrument.json"
@@ -130,7 +186,7 @@ def local() -> Instrument:
     TEMPLATE: return the real one here (its SDK, its software's scripting, UI Automation)."""
     if config.simulated():
         return Simulated()
-    raise RuntimeError("the PSA is not connected yet: TEMPLATE (instrument.py); meanwhile PSAT_MODE=sim")
+    return ExportReader()
 
 
 def close() -> None:

@@ -1,11 +1,71 @@
 # psat: the PSA for LLM-based tools
 
-psat (psa_translator) lets a chat run studies on the PSA (Microtrac PSA): it writes `{name: study}`,
-psat checks it against the limits a person set, runs it one request at a time with a person's go-ahead before
-anything moves, and reports what it read back. On a shared facility PC it runs on labt (lab_translator): each
-account's limits, usage, sessions paired from the user's own computer, the admin page.
+psat reads Microtrac Sync exports, saved SOP names and the current FLEX 12.2.0 display.
+The CLI and MCP server share read-only workflows for admins and single mode. The two live
+reads are under commissioning. Agents cannot send arbitrary commands, change SOPs,
+start measurements or stop the analyzer.
 
-TEMPLATE: what the PSA is, what psat does with it today, and what it does not do yet.
+## Read a result
+
+1. Call `study_format`, then `instrument`. Check the mode and export availability.
+   In simulation the bundled example has altered identifiers. In instrument mode use a
+   reviewed profile and the configured export folder (default
+   `C:\Microtrac\FLEX 12.2.0\ExportData`, override with `PSAT_EXPORT_DIR`).
+   The folder includes multiple users' data, so these studies are for single mode and admins.
+2. Validate and run `{"summary":{"kind":"last_result"}}` with `validate_studies` and
+   `run_studies`. Poll `study_status` if necessary. Check the study's `complete` flag.
+   Latest means greatest timestamp in the export filename. Report acquisition time, record,
+   source and units. Treat sample IDs as labels. The CSV cannot verify the SOP or readiness.
+3. For all rows use `{"detail":{"kind":"result","source":"MTData_16_12_2026_12_41_15.csv","channels":true}}`,
+   substituting the exact returned basename. Compare SHA-256 on both responses before combining.
+   The reader supports the observed 50-channel, three-column layout. It preserves summary labels,
+   returns percentiles in µm and reports peak width as exported. Loading factor, transmission
+   and RMS were in a separate HTML report and are outside this reader.
+
+From a development checkout, run `PSAT_MODE=sim psat run examples/results.json --wait 10`
+in a POSIX shell. On PowerShell set `$env:PSAT_MODE = 'sim'` first, then run
+`psat run examples/results.json --wait 10`. The old `wait` and `move` examples only exercise the simulator.
+
+## Search saved SOPs
+
+Use `{"lookup":{"kind":"list_sops","match":"coffee"}}` or omit `match` for all names.
+The agent reads a saved chooser snapshot and reports the file modification time. A name
+in the list gives no information about the active SOP. Only admins and single mode have access.
+The simulator contains three examples.
+
+To refresh a snapshot, run [read_sops.ps1](tools/read_sops.ps1) from the checkout in
+the FLEX desktop while Select Saved SOP is visible. The script reads the two combo boxes
+without selecting an item. Use a new filename for each capture and keep it outside the repo.
+
+```powershell
+$capture = .\tools\read_sops.ps1
+if ($capture) {
+    $file = Join-Path $env:TEMP ("flex-sops-" + [guid]::NewGuid() + ".json")
+    $capture | Out-File -Encoding utf8 -NoClobber -FilePath $file
+    $env:PSAT_SOP_SNAPSHOT = $file
+}
+```
+
+Start the CLI or MCP server with that environment. The default location is
+`PSAT_HOME/flex-sop-combos.json`. The reader checks the two lists agree after removing
+the blank and LAST USED entries. Two fresh reads agreed on 27 saved SOPs at commissioning.
+
+## Read the current FLEX screen
+
+Use separate requests. Check the actual desktop state first. The `instrument` tool reports
+configuration and cannot establish analyzer readiness or detect open dialogs.
+
+| Request | Required state | What to report |
+|---|---|---|
+| `{"sop":{"kind":"current_sop"}}` | Instrument-mode psat session running in the FLEX desktop, Measurement SOP open with the chooser visible | Report `base_sop`, `user_modified` and `observed_at` together. YES means active settings may differ from the saved SOP. If unavailable, report unknown. |
+| `{"screen":{"kind":"display_result","channels":true}}` | Idle live Sync display, Remote Control Active, no dialogs or other client, unchanged display layout | Report the read interval, loading factor, summary and percentiles in µm, peaks and optional 50 channels. The display supplies no record ID. Zero-filled Size Percent slots can be blank. |
+
+The display workflow is disabled by default. An administrator must verify the dedicated
+SerialLoom endpoint and set `display.port` and `display.serial` in the machine profile.
+Instrument mode requires a reviewed profile. The workflow checks endpoint identity, pings
+FLEX and queries 701–708 in order even when channels are omitted from the response.
+Keep the display steady throughout. On local control or any error, stop and check FLEX.
+Use a timestamped export for an identified result. See [the test plan](TESTING.md).
 
 ## Install (development)
 
@@ -29,7 +89,9 @@ pytest -q tests                     # on the simulated instrument
 
 ## Documents
 
-For the first Windows serial check, see the [SerialLoom and FLEX pilot](docs/serialloom.md).
+Start with [TESTING.md](TESTING.md), the [command inventory](docs/commands.json) and
+[commissioning evidence](docs/commissioning.md). For the first Windows serial check, see
+the [SerialLoom and FLEX pilot](docs/serialloom.md).
 
 `INSTALL.md` (installing on the instrument PC), `GUIDE.md` (how to build psat for the instrument),
 `CHANGELOG.md`, `planning.md`.

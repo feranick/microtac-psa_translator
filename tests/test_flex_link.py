@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-probe = Path(__file__).resolve().parents[1] / "tools" / "flex_link.py"
+probe = Path(__file__).resolve().parents[1] / "psa_translator" / "flex_link.py"
 spec = importlib.util.spec_from_file_location("flex_link", probe)
 flex_link = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(flex_link)
@@ -89,6 +89,96 @@ def test_pending_data_prevents_ping(link):
     client.in_waiting = 1
     assert flex_link.main(["ping", "COM6"]) == 1
     client.write.assert_not_called()
+
+
+def test_table_capture_only_uses_the_verified_virtual_endpoint(link, capsys):
+    factory, _, client = link
+    args = ["tables", "COM6", "SL0000000006"]
+    assert flex_link.main(["tables", "COM6", "SL0000000005", "701"]) == 1
+    factory.assert_not_called()
+    for invalid in (["4"], ["R"], ["709"], ["701", "701"], ["701", "7094"], []):
+        assert not flex_link.capture_tables(client, invalid)["ok"]
+    client.write.assert_not_called()
+    capsys.readouterr()
+    client.write.side_effect = len
+    client.read.side_effect = [b"K", b"K", b"\r", b"\n", b"1", b".", b"5", b"\r", b"\n", b"", b"L"]
+    assert flex_link.main(args + ["701", "702", "703"]) == 1
+    records = json.loads(capsys.readouterr().out)["captures"]
+    assert records[1]["payload"] == "\r\n1.5\r\n"
+    assert records[2]["reply"] == "L"
+    assert [c.args[0] for c in client.write.call_args_list] == [b"1", b"7\x01", b"7\x02"]
+
+
+@pytest.mark.parametrize("reply", [b"D", b"N", b"E", b"L", b"S", b"", b"K"])
+def test_no_followup_after_failure_or_empty_table(link, reply):
+    _, _, client = link
+    client.write.side_effect = len
+    client.read.side_effect = [b"K", reply, b""]
+    assert not flex_link.capture_tables(client, ["701", "702"])["ok"]
+    assert client.write.call_count == 2
+
+
+def test_table_capture_preserves_framing(link):
+    _, _, client = link
+    client.write.side_effect = len
+    client.read.side_effect = [b"K", b"K", b"\r\n1", b"\r", b"\n", b"", b"K", b"\r\n2\r\n", b""]
+    out = flex_link.capture_tables(client, ["705", "706"])
+    assert out["ok"]
+    assert [r.get("payload") for r in out["captures"]] == [None, "\r\n1\r\n", "\r\n2\r\n"]
+    assert [r["tx_hex"] for r in out["captures"]] == ["31", "37 05", "37 06"]
+
+
+def test_table_capture_stops_on_pending_traffic(link):
+    _, _, client = link
+    client.in_waiting = 1
+    assert not flex_link.capture_tables(client, ["705"])["ok"]
+    client.write.assert_not_called()
+
+
+def test_wire_bytes_match_sync_capture():
+    captures = json.loads((probe.parent / "sim/sync_display.json").read_text())
+    assert flex_link.TABLES == {c["command"]: bytes.fromhex(c["tx_hex"]) for c in captures if c["command"] != "1"}
+
+
+def test_display_workflow_stops_on_partial_numeric_frame(link):
+    from psa_translator import api, display, profile
+    factory, _, client = link
+    assert not api.validate_request({"read": {"kind": "display_result"}})["ok"]
+    profile.set_value("display", {"port": "COM6", "serial": "SL0000000005"})
+    with pytest.raises(ValueError, match="identity"):
+        display.read(channels=False, stopped=lambda: False)
+    factory.assert_not_called()
+    profile.set_value("display.serial", "SL0000000006")
+    client.write.side_effect = len
+    client.read.side_effect = [b"K", b"K", b"\r\n1\r\n2\r\n", b""]
+    with pytest.raises(ValueError, match="field count"):
+        display.read(channels=False, stopped=lambda: False)
+    assert client.write.call_count == 2
+
+
+def test_complete_display_workflow_on_recorded_frames(link):
+    from psa_translator import display, profile
+    _, _, client = link
+    profile.set_value("display", {"port": "COM6", "serial": "SL0000000006"})
+    client.write.side_effect = len
+    recorded = json.loads((probe.parent / "sim/sync_display.json").read_text())
+    frames = [b"K"]
+    for r in recorded:
+        if "payload" in r:
+            frames.extend([b"K", r["payload"].encode(), b""])
+    client.read.side_effect = frames
+    result = display.read(channels=False, stopped=lambda: False)
+    assert not result["simulated"] and "channels" not in result
+    assert result["channel_count"] == 50 and result["record"] is None
+    assert [c.args[0] for c in client.write.call_args_list] == [b"1", *flex_link.TABLES.values()]
+
+
+def test_stop_before_next_table(link):
+    _, _, client = link
+    client.read.return_value = b"K"
+    result = flex_link.capture_tables(client, ["701"], stopped=lambda: client.write.called)
+    assert not result["ok"] and "Cancelled" in result["detail"]
+    client.write.assert_called_once_with(b"1")
 
 
 @pytest.mark.parametrize("answer", ["", "PING"])

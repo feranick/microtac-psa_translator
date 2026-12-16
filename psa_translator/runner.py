@@ -41,12 +41,30 @@ def _move(inst, study, stopped) -> dict:
     return inst.move(study["to_mm"], stopped)
 
 
+def _result(inst, study, stopped) -> dict:
+    return inst.result(study.get("source"), study.get("channels", False))
+
+
+def _list_sops(inst, study, stopped) -> dict:
+    return inst.list_sops(study.get("match", ""))
+
+
+def _current_sop(inst, study, stopped) -> dict:
+    return inst.current_sop()
+
+
+def _display_result(inst, study, stopped) -> dict:
+    return inst.display_result(study.get("channels", False), stopped)
+
+
 def _diagnostics(inst, study, stopped) -> dict:
     """The admin's, read only: everything the software shows, and its open dialogs."""
     return {"snapshot": inst.snapshot(), "dialogs": inst.dialogs()}
 
 
-KIND_RUNNERS = {"wait": _wait, "move": _move, "diagnostics": _diagnostics}       # TEMPLATE: one function per kind
+KIND_RUNNERS = {"wait": _wait, "move": _move, "diagnostics": _diagnostics,
+                "display_result": _display_result,
+                "last_result": _result, "result": _result, "list_sops": _list_sops, "current_sop": _current_sop}
 
 
 def _heartbeat(f: Path, done: threading.Event) -> None:
@@ -78,7 +96,13 @@ def run(folder) -> dict:
                           "`psat profile set reviewed true`")
         inst = instrument.connect()
         now = inst.status()
-        if not now.get("reachable"):
+        kinds = [studies[n].get("kind") for n in order]
+        if req.get("access") == "user" and any(k in S.ADMIN_KINDS for k in kinds):
+            raise Refused("Shared FLEX exports and diagnostics are restricted to the instrument admin")
+        if not config.simulated() and all(k in S.ADMIN_KINDS for k in kinds):
+            if any(k in S.EXPORT_KINDS for k in kinds) and not now.get("exports_available"):
+                raise Refused("FLEX export directory unavailable. Check PSAT_EXPORT_DIR on the PSA PC")
+        elif not now.get("reachable"):
             raise Refused(f"the PSA cannot be reached: {now.get('why')}")
         dialogs = [] if all(studies[n].get("kind") in S.ADMIN_KINDS for n in order) else inst.dialogs()
         if dialogs:

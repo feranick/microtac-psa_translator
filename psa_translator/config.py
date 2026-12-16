@@ -5,6 +5,8 @@
 | PSAT_MODE | instrument, or sim (the simulated instrument: any computer, no instrument) | instrument |
 | PSAT_HOME | the profile, the lock (single mode) | ~/psat |
 | PSAT_OUT | the request folders; the simulator's state (sim_*) | ~/psat_runs |
+| PSAT_EXPORT_DIR | FLEX CSV directory, instrument mode only | FLEX 12.2.0 ExportData |
+| PSAT_SOP_SNAPSHOT | saved chooser JSON, instrument mode only | PSAT_HOME/flex-sop-combos.json |
 | PSAT_PROFILE | the machine profile (a person reviews it) | $HOME/profile.json; on a facility PC, the facility's |
 | PSAT_FACILITY | the facility folder (labt: policy, usage, the shared profile and lock) | %ProgramData%\\psat on Windows |
 | PSAT_ACCESS | `user`: this process is a facility user whatever its account (an admin's test entry; labt reads it) | unset |
@@ -40,6 +42,18 @@ def home() -> Path:
 
 def out_dir() -> Path:
     return _path("PSAT_OUT", Path.home() / "psat_runs")
+
+
+def export_dir() -> Path:
+    if simulated():
+        return Path(__file__).parent / "sim"
+    return _path("PSAT_EXPORT_DIR", Path(r"C:\Microtrac\FLEX 12.2.0\ExportData"))
+
+
+def sop_snapshot() -> Path:
+    if simulated():
+        return Path(__file__).parent / "sim" / "flex-sop-combos.json"
+    return _path("PSAT_SOP_SNAPSHOT", home() / "flex-sop-combos.json")
 
 
 def facility_dir() -> Path | None:

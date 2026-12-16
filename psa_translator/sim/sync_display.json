@@ -1,0 +1,70 @@
+[
+  {
+    "command": "1",
+    "tx_hex": "31",
+    "reply": "K",
+    "elapsed_s": 2
+  },
+  {
+    "command": "701",
+    "tx_hex": "37 01",
+    "reply": "K",
+    "elapsed_s": 2.001,
+    "payload": "\r\n0.1815\r\n"
+  },
+  {
+    "command": "1",
+    "tx_hex": "31",
+    "reply": "K",
+    "elapsed_s": 2.002
+  },
+  {
+    "command": "702",
+    "tx_hex": "37 02",
+    "reply": "K",
+    "elapsed_s": 2,
+    "payload": "\r\n412.7\r\n"
+  },
+  {
+    "command": "703",
+    "tx_hex": "37 03",
+    "reply": "K",
+    "elapsed_s": 2.001,
+    "payload": "\r\n223.0\r\n"
+  },
+  {
+    "command": "704",
+    "tx_hex": "37 04",
+    "reply": "K",
+    "elapsed_s": 2.001,
+    "payload": "\r\n67.14\r\n"
+  },
+  {
+    "command": "705",
+    "tx_hex": "37 05",
+    "reply": "K",
+    "elapsed_s": 2.002,
+    "payload": "\r\n10.00\r\n99.21\r\n20.00\r\n143.5\r\n30.00\r\n254.1\r\n40.00\r\n327.1\r\n50.00\r\n372.9\r\n60.00\r\n419.0\r\n70.00\r\n488.2\r\n80.00\r\n617.8\r\n90.00\r\n812.1\r\n95.00\r\n941.1\r\n"
+  },
+  {
+    "command": "706",
+    "tx_hex": "37 06",
+    "reply": "K",
+    "elapsed_s": 2,
+    "payload": "\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n"
+  },
+  {
+    "command": "707",
+    "tx_hex": "37 07",
+    "reply": "K",
+    "elapsed_s": 2.001,
+    "payload": "\r\n793.8\r\n21.7\r\n348.2\r\n378.8\r\n53.9\r\n200.4\r\n109.4\r\n24.4\r\n83.96\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n"
+  },
+  {
+    "command": "708",
+    "tx_hex": "37 08",
+    "reply": "K",
+    "elapsed_s": 2.001,
+    "payload": "\r\n1408\r\n1.34\r\n100\r\n1184\r\n2.37\r\n98.66\r\n995.6\r\n5.35\r\n96.29\r\n837.2\r\n6.48\r\n90.94\r\n704\r\n6.16\r\n84.46\r\n592\r\n7.35\r\n78.3\r\n497.8\r\n11.13\r\n70.95\r\n418.6\r\n14.7\r\n59.82\r\n352\r\n10.67\r\n45.12\r\n296\r\n4.91\r\n34.45\r\n248.9\r\n2.6\r\n29.54\r\n209.3\r\n2.5\r\n26.94\r\n176\r\n3.63\r\n24.44\r\n148\r\n5.01\r\n20.81\r\n124.5\r\n4.67\r\n15.8\r\n104.7\r\n3.24\r\n11.13\r\n88\r\n2.23\r\n7.89\r\n74\r\n1.77\r\n5.66\r\n62.23\r\n1.52\r\n3.89\r\n52.33\r\n1.2\r\n2.37\r\n44\r\n0.78\r\n1.17\r\n37\r\n0.39\r\n0.39\r\n31.11\r\n0\r\n0\r\n26.16\r\n0\r\n0\r\n22\r\n0\r\n0\r\n18.5\r\n0\r\n0\r\n15.56\r\n0\r\n0\r\n13.08\r\n0\r\n0\r\n11\r\n0\r\n0\r\n9.25\r\n0\r\n0\r\n7.78\r\n0\r\n0\r\n6.54\r\n0\r\n0\r\n5.5\r\n0\r\n0\r\n4.62\r\n0\r\n0\r\n3.89\r\n0\r\n0\r\n3.27\r\n0\r\n0\r\n2.75\r\n0\r\n0\r\n2.312\r\n0\r\n0\r\n1.945\r\n0\r\n0\r\n1.635\r\n0\r\n0\r\n1.375\r\n0\r\n0\r\n1.156\r\n0\r\n0\r\n0.972\r\n0\r\n0\r\n0.818\r\n0\r\n0\r\n0.688\r\n0\r\n0\r\n0.578\r\n0\r\n0\r\n0.486\r\n0\r\n0\r\n0.409\r\n0\r\n0\r\n0.344\r\n0\r\n0\r\n0.289\r\n0\r\n0\r\n"
+  }
+]

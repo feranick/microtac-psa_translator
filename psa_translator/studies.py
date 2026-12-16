@@ -1,28 +1,26 @@
 """studies.py: the study format: what a chat may ask, how it is checked, how long it takes.
 
-A request is {name: study}; each study has a `kind`. TEMPLATE: the two kinds here are placeholders that show the
-machinery: `wait` (something that takes a while; STOP ends it), and `move` (something a person must allow first:
-the go-ahead). Replace them with the PSA's own kinds (GUIDE.md, "The study format"); keep every error saying the
-fix. Make the first real kinds ones that only read: then the installer, the session window, the facility and the chat
-are tried on the real instrument with nothing able to move (instront, 2026-12-11); motion comes after the chat tests.
-
-`diagnostics` stays: the admin's, read only (every value the software shows: Instrument.snapshot(), and its open
-dialogs), never a facility user's (facility.py) nor in a user's study_format. Phase 1 ("every value compared with the
-screen") then runs from the chat, with a screenshot of the software beside it (ftirt found every bench item so).
+A request is {name: study}. last_result and result read FLEX exports in both modes.
+Keep wait and move for simulation and the labt approval and cancellation tests.
 """
 from __future__ import annotations
 
 import math
 import re
 
-ADMIN_KINDS = ("diagnostics",)              # the instrument admin's only (read only): never a facility user's
-KINDS = ("wait", "move") + ADMIN_KINDS
+from . import config
+
+SIM_ONLY = ("wait", "move")
+EXPORT_KINDS = ("last_result", "result")
+# ExportData includes other users' records. No per-user provenance is available yet.
+ADMIN_KINDS = ("diagnostics", "list_sops", "current_sop", "display_result") + EXPORT_KINDS
+KINDS = SIM_ONLY + ADMIN_KINDS
 DEFAULT_KINDS = ("wait",)                   # what a facility user may run until an admin allows more
 GO_AHEAD_KINDS = ("move",)                  # a person allows these first, at the PC (or in the chat if allowed)
 # What a chat gets of the results (labt's compact): lists over 30 items cut to 30 evenly spaced ones, unless named here
 # (tables: every row counts), by key ("table") or dotted path ("results.*.peaks"); CUT_IN_CHAT "series" cuts only
 # lists of numbers, of rows of numbers or of records of numbers, whatever their names (instront 2026.12.12).
-WHOLE_IN_CHAT: tuple = ()
+WHOLE_IN_CHAT = ("channels", "peaks", "sops")
 CUT_IN_CHAT = "all"
 
 FORMAT = {
@@ -31,12 +29,29 @@ FORMAT = {
                                                                                            "seconds": 2}},
         "move": {"to_mm": "where to (|to_mm| <= the profile's move_max_mm); a person allows it first (the go-ahead)",
                  "example": {"kind": "move", "to_mm": 1.5}},
-        "diagnostics": {"what": "the admin's only, read only: every value FLEX shows, and its open dialogs",
+        "last_result": {"what": "Read the newest FLEX CSV by filename timestamp. Historical data only.",
+                        "channels": "optional boolean, default false. Include all 50 size rows in µm and percent",
+                        "example": {"kind": "last_result"}},
+        "result": {"what": "Read one FLEX CSV again, even if a newer result exists.",
+                   "source": "exact filename returned by last_result, without folders",
+                   "channels": "optional boolean, default false. Include all 50 size rows in µm and percent",
+                   "example": {"kind": "result", "source": "MTData_16_12_2026_12_41_15.csv", "channels": True}},
+        "list_sops": {"what": "Search a saved FLEX chooser snapshot. Current SOP and live list unknown.",
+                      "match": "optional case-insensitive substring. Omit for all saved names",
+                      "example": {"kind": "list_sops", "match": "coffee"}},
+        "current_sop": {"what": "Read Base SOP, User Modified and saved names from the open Measurement SOP "
+                                "window through the psat desktop session. Report both fields with observation time.",
+                        "example": {"kind": "current_sop"}},
+        "display_result": {"what": "Read the idle Sync display with Remote Control active and dialogs closed. "
+                                   "Sequential readings have no record ID. For identified results use last_result.",
+                           "channels": "optional boolean, default false. Include all 50 rows",
+                           "example": {"kind": "display_result"}},
+        "diagnostics": {"what": "Read backend availability. File access cannot establish analyzer readiness.",
                         "example": {"kind": "diagnostics"}},
     },
     "conventions": ("A request is {name: study}; studies run in `order` (run_studies' list of the names), else in "
                     "the order the names arrive, which on the way from a chat may be sorted alphabetically (ftirt, "
-                    "2026-12-11): give order whenever it matters. Units: s, mm."),
+                    "2026-12-11): give order whenever it matters."),
 }
 
 
@@ -49,7 +64,8 @@ def _num(v) -> bool:
 def describe(kind: str | None = None, allowed_kinds=None) -> dict:
     """FORMAT filtered by facility policy (`allowed_kinds`) and optional `kind` (single or comma-separated)."""
     all_kinds = FORMAT["kinds"]
-    avail = [k for k in all_kinds if allowed_kinds is None or k in allowed_kinds]
+    avail = [k for k in all_kinds if (allowed_kinds is None or k in allowed_kinds)
+             and (config.simulated() or k not in SIM_ONLY)]
     extra: dict = {}
     if kind:
         req = [x.strip() for x in re.split(r"[,\s]+", str(kind)) if x.strip()]
@@ -61,7 +77,13 @@ def describe(kind: str | None = None, allowed_kinds=None) -> dict:
             extra["unknown_kinds"] = unknown
     else:
         kinds_out = {k: all_kinds[k] for k in avail}
-    return {"kinds": kinds_out, **extra, "conventions": FORMAT["conventions"]}
+    conventions = FORMAT["conventions"]
+    if any(k in avail for k in EXPORT_KINDS):
+        conventions += (" Export studies return source, sha256, record, acquired_local, sample IDs, summary, "
+                        "percentiles_um and peaks. ID 2 cannot verify SOP. Compare hashes on reread.")
+    if config.simulated():
+        conventions += " Simulation only. wait and move exercise the request system."
+    return {"kinds": kinds_out, **extra, "conventions": conventions}
 
 
 def estimate_s(study: dict) -> float:
@@ -70,7 +92,11 @@ def estimate_s(study: dict) -> float:
         return float(study.get("seconds") or 0)
     if k == "move":
         return 2.0
-    if k == "diagnostics":
+    if k == "current_sop":
+        return 25.0
+    if k == "display_result":
+        return 30.0
+    if k in ADMIN_KINDS:
         return 1.0
     return 0.0
 
@@ -80,8 +106,8 @@ def check(name: str, study, prof: dict) -> list[str]:
     if not isinstance(study, dict):
         return [f"{name}: a study is an object with a kind ({', '.join(KINDS)})"]
     k = study.get("kind")
-    if k not in KINDS:
-        return [f"{name}: kind {k!r} is not one of {', '.join(KINDS)}"]
+    if k not in KINDS or (k in SIM_ONLY and not config.simulated()):
+        return [f"{name}: kind {k!r} unavailable. See study_format for supported studies"]
     lim = prof["limits"]
     errors = []
     if k == "wait":
@@ -97,7 +123,28 @@ def check(name: str, study, prof: dict) -> list[str]:
             errors.append(f"{name}: to_mm: a finite number (mm)")
         elif abs(to) > lim["move_max_mm"]:
             errors.append(f"{name}: to_mm {to:g} is beyond {lim['move_max_mm']:g} mm (the profile's move_max_mm)")
-    keys = {"wait": {"kind", "seconds"}, "move": {"kind", "to_mm"}, "diagnostics": {"kind"}}[k]
+    if k == "list_sops":
+        keys = {"kind", "match"}
+        if not isinstance(study.get("match", ""), str) or len(study.get("match", "")) > 128:
+            errors.append(f"{name}: match must be a string of up to 128 characters")
+    elif k in EXPORT_KINDS or k == "display_result":
+        from .exports import timestamp
+        keys = {"kind", "channels"}
+        if not isinstance(study.get("channels", False), bool):
+            errors.append(f"{name}: channels must be true or false")
+        if k == "display_result" and not config.simulated():
+            endpoint = prof.get("display", {})
+            if not (endpoint.get("port") and endpoint.get("serial")):
+                errors.append(f"{name}: administrator must verify and configure the display port and serial")
+        if k == "result":
+            keys.add("source")
+            try:
+                timestamp(study.get("source"))
+            except ValueError:
+                errors.append(f"{name}: source must be an exact MTData filename returned by last_result")
+    else:
+        keys = {"wait": {"kind", "seconds"}, "move": {"kind", "to_mm"},
+                "diagnostics": {"kind"}, "current_sop": {"kind"}}[k]
     extra = set(study) - keys
     if extra:
         errors.append(f"{name}: unknown keys {', '.join(sorted(extra))} (study_format lists each kind's)")
@@ -127,6 +174,9 @@ def validate(studies, prof: dict, order=None) -> dict:
     if not isinstance(studies, dict) or not studies:
         return {"ok": False, "studies": {}, "order": [], "minutes": 0, "errors": ["studies: {name: study}, at least one"]}
     oerr = order_errors(studies, order)
+    requested = [s.get("kind") for s in studies.values() if isinstance(s, dict)]
+    if "current_sop" in requested and "display_result" in requested:
+        oerr.append("Read current_sop and display_result separately. Close the SOP window before display_result.")
     out, total = {}, 0.0
     for name, s in studies.items():
         errs = check(name, s, prof)

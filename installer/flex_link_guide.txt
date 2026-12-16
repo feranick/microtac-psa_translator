@@ -5,7 +5,8 @@ PSA FLEX Link pilot | Windows x64
    Use an idle instrument PC, Windows 10 build 18362 or newer or Windows 11.
    Check System Information (msinfo32) for Secure Boot State = On.
    Record the existing FLEX Remote Control settings and port assignments.
-   Reserve COM1 for the analyzer and COM2 for the ASVR. Close FLEX.
+   Reserve all existing instrument ports (the live Sync uses COM3; the
+   earlier archive used COM1 for an analyzer and COM2 for an ASVR). Close FLEX.
 
 2. Install
    Extract the ZIP. Compare the setup file's SHA-256 with SHA256.txt using

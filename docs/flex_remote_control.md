@@ -21,7 +21,8 @@ every line below is to be checked at the instrument (planning.md section 3) and 
 
 ## How a command travels
 
-- The controlling side writes one command: an ASCII command byte, then its argument bytes, with no terminator.
+- The controlling side writes one ASCII opcode followed by its argument bytes, with no terminator.
+  Table selectors are **binary**. For example, the loading factor request is `37 01` in hex.
 - FLEX waits about 2 s after the first byte, reads every byte waiting, and runs the command on its window's thread
   (as if a person had clicked it).
 - It answers with one byte: `K` done, `N` not done (unknown command, a set-zero with a high background...),
@@ -48,42 +49,64 @@ the instrument back from that person, so it is a go-ahead question of its own.
 | `8` + text | sets **Sample ID 1** | `K` |
 | `9` + text | sets **Sample ID 2** | `K` |
 | `3` | **Set Zero** (background) | `K`; `N` if the background is high |
-| `4` | **Run**: a measurement with the current measurement SOP (with its auto-sequence and sample-loading checks if the SOP has them) | `K` |
+| `4` | **Run**: a measurement with the current measurement SOP (with its auto-sequence and sample-loading checks if the SOP has them) | Expected `K` from initial analysis. Live Sync/FLEX 12.2 returned `S` while still running |
 | `:` | **Sample Loading** | `K` |
 | `2` + c | the Sample Delivery Controller: `;` Fill, `<` Drain, `=` Dilute, `>` Rinse, `?` Ultrasonic, `@` Flow on, `A` Flow off | `K` |
 | `5` | background check (Nanotrac benches only) | `K` |
 | `6` + nn | loads autosampler set-up nn (NAS 35 or MAC 26) | `K` |
-| `7` + nn | returns data from the current measurement's display (below) | `K` + data |
+| `7` + one binary selector | returns data from the current measurement's display (below) | `K` + delimiter + fields |
 | `R` | ends local control | `K` |
 | anything else | nothing | `N` |
 
-When `K` arrives for Set Zero, Run or Sample Loading (whether FLEX answers before or after the measurement ends) is
-the first thing to check at the instrument.
+Live observation on 2026-12-16: Set Zero (`3`) returned only `K` after 39.023 seconds,
+consistent with FLEX acknowledging after Set Zero completes. A ground-coffee Run (`4`) returned
+undocumented `S` after 43.436 seconds while Data Collection Status was still running. The
+sequence later completed successfully. The pilot closed COM5 after `S`. No byte was pending
+when the port was reopened, so a later reply remains possible. Treat `S` as intermediate and wait for the matching
+export/database record (or equivalent UI completion), without retrying the command.
 
-### Data requests, `7` + nn (two digits)
+### Display requests on Sync
 
-The values come from the tables FLEX shows for the current measurement, as text, separated by the configured
-delimiter:
+The three-digit labels in the probe and [inventory](commands.json) are mnemonics.
+FLEX converts each argument byte to a decimal string. Sending ASCII `701` supplies
+48 and 49, which concatenate to 4849 and produced `N`. Send the two bytes in the hex
+column together. With CR LF configured, successful reads returned `K\r\n` and a
+CR LF after every numeric field. See the [captured frames](../psa_translator/sim/sync_display.json).
 
-| nn | What |
-|---|---|
-| 01 | the loading factor (and Dv on a Nanotrac) |
-| 02, 03, 04 | values from the summary table (rows 2, 4, 3: which statistics, to be read at the PC) |
-| 05 | the percentiles table |
-| 06 | the size / % passing table |
-| 07 | the peaks table |
-| 08, 09 | further tables (to be read at the PC) |
+| Label | Hex | Observed layout on coffee record 27 |
+|---|---|---|
+| 701 | 37 01 | Loading factor 0.1815, matching the HTML report |
+| 702 | 37 02 | Summary row 2, MV 412.7 µm |
+| 703 | 37 03 | Summary row 4, MA 223.0 µm |
+| 704 | 37 04 | Summary row 3, MN 67.14 µm |
+| 705 | 37 05 | Ten percentile and diameter pairs |
+| 706 | 37 06 | Size Percent table, ten zero pairs with all slots blank in FLEX |
+| 707 | 37 07 | Six diameter, volume percent and width triples, last three zero-padded |
+| 708 | 37 08 | 50 triples of size in µm, channel percent and percent passing |
+| 709 | 37 09 | Zeta fields in the FLEX handler. Excluded from the Sync probe. |
+
+These are display positions. A changed view or another bench can return different values.
+The frames contain no record ID. Check a second result before generalizing and use the
+identified export for historical data. Never treat 706's blank slots as a distribution.
+
+The `display_result` study uses only the link check and 701–708. It checks the probe
+endpoint against the profile, then validates each reply before sending another request.
+These reads are sequential. A change of display mid-request can mix different results.
+The separate `current_sop` study reads the open desktop chooser without serial traffic.
 
 ## Results, whole: Auto-Export
 
 FLEX writes every measurement to its database (Access `.MDB`, in `C:\Microtrac\FLEX 12.2.0\Databases`) and, with
 **Auto-Export** on, also to a file. On this PC Auto-Export is on: `C:\Microtrac\FLEX 12.2.0\ExportData`, base name
-`MTData`, one uniquely named file per measurement (`MTData_<d>_<m>_<yyyy>_<hh>_<mm>_<ss>.DAT`). The "Importable"
-format holds everything the database holds for a measurement, set-up and raw data (FLEX User Manual, Appendix A,
-and Appendix B for using it with a LIMS). That file, not the `7` requests, is a study's result.
+`MTData`, one uniquely named CSV per measurement. The live coffee run produced
+`MTData_16_12_2026_12_41_15.csv`, containing identifiers, summary values, percentiles, peaks and the full channel
+distribution. That file, not the `7` requests, is a study's result. FLEX also generated graph JPEG and information
+HTML artifacts. Export extension/format is configuration-dependent; do not assume `.DAT`.
 
 ## Reaching the port from psat
 
-FLEX and psat run on the same PC. Use a dedicated null-modem pair for Remote Control. COM1 belongs to the
-analyzer and COM2 is configured for the ASVR. The [SerialLoom pilot](serialloom.md) checks a virtual pair
+FLEX and psat run on the same PC. Use a dedicated null-modem pair for Remote Control. Reserve the existing
+instrument ports: the initial service archive used COM1 for the analyzer and COM2 for the ASVR;
+the live PSA PC identifies a Microtrac Sync analyzer on COM3 (2026-12-16).
+The [SerialLoom pilot](serialloom.md) checks a virtual pair
 with Secure Boot enabled, then asks FLEX for a single acknowledgement from the desktop and over SSH.

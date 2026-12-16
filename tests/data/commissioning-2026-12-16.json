@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-16",
+  "instrument": "Microtrac Sync",
+  "flex": "12.2.0.0",
+  "scope": "Selected observations from the commissioning logs. Historical evidence only.",
+  "pair": {
+    "flex": "COM4",
+    "probe": "COM5",
+    "bidirectional_passed": ["ssh", "desktop"],
+    "ping_ssh": {"reply": "K", "elapsed_s": 2.005},
+    "ping_desktop": {"reply": "K", "elapsed_s": 2.001}
+  },
+  "set_zero": {"command": "3", "reply": "K", "extra": "", "elapsed_s": 39.023},
+  "sop_observations": [
+    {"observed_at": "2026-12-16T12:36:44.9596630-05:00", "base_sop": "CAFFE", "user_modified": false},
+    {"observed_at": "2026-12-16T13:10:39.4058662-05:00", "base_sop": "CAFFE", "user_modified": true, "total": 27},
+    {"observed_at": "2026-12-16T13:11:19.328007-05:00", "base_sop": "CAFFE", "user_modified": true, "total": 27}
+  ],
+  "coffee_pilot": {
+    "started": "2026-12-16T12:39:39.476049-05:00",
+    "events": [
+      {"command": "1", "reply": "K", "extra": "", "elapsed_s": 2.002},
+      {"command": "0Codex ground coffee CAFFE", "reply": "K", "extra": "", "elapsed_s": 2.002},
+      {"command": "8ground coffee", "reply": "K", "extra": "", "elapsed_s": 2.001},
+      {"command": "9CAFFE", "reply": "K", "extra": "", "elapsed_s": 1.999},
+      {"command": "4", "reply": "S", "extra": "", "elapsed_s": 43.436}
+    ],
+    "probe_finished": "2026-12-16T12:40:30.976068-05:00",
+    "probe_error": "FLEX did not complete Run with a clean K",
+    "serial_completion_confirmed": false,
+    "subsequent_export": {
+      "record": 27,
+      "filename": "MTData_16_12_2026_12_41_15.csv",
+      "original_sha256": "27e007419f0227039aa62815425a355b7dcdc1cbd8bf601514c217612557b8a3",
+      "replay_identifiers_changed": true,
+      "channels": 50,
+      "percentiles_um": {"D10": 99.21, "D50": 372.9, "D90": 812.1}
+    },
+    "html_report": {"loading_factor": 0.1815, "transmission": 0.989, "rms_residual_pct": 0.150}
+  },
+  "initial_read_refusal": {"tx_hex": "37 30 31", "reply": "N", "elapsed_s": 2.003},
+  "corrected_capture": "../../psa_translator/sim/sync_display.json",
+  "archive_checks": {
+    "source": "May 7 four-block CSVs",
+    "sha256_prefixes": ["df1e091e", "83306c82", "801ad2e6", "acaf8555", "40858e1e", "c0daef81", "89ce221e", "366ed5b0"],
+    "channels_per_file": 50,
+    "total_pct_per_file": 100,
+    "record_ids_available": false
+  }
+}

@@ -16,6 +16,7 @@ from . import config
 # Limit in facility.py (its key, label, unit and this path in the profile).
 DEFAULTS = {
     "reviewed": False,                   # a person checked these values against the instrument
+    "display": {"port": "", "serial": ""},  # configure only after verifying the dedicated probe endpoint
     "limits": {
         "study_minutes_max": 10.0,       # the longest study
         "move_max_mm": 5.0,              # TEMPLATE: the farthest the placeholder `move` goes (an axis, a stage)

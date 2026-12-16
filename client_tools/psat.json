@@ -1,7 +1,7 @@
 [
  {
   "name": "study_format",
-  "description": "The study format (the kinds, their keys and an example of each), this account's limits, which kinds need a\nperson's go-ahead, and psat's status. Optional kind (e.g. 'wait' or 'wait,move') returns only those\nkinds. Read it first.",
+  "description": "The study format (the kinds, their keys and an example of each), this account's limits, which kinds need a\nperson's go-ahead, and psat's status. Optional kind (e.g. 'last_result' or 'last_result,result') returns only those\nkinds. Read it first.",
   "inputSchema": {
    "properties": {
     "kind": {
@@ -49,7 +49,7 @@
  },
  {
   "name": "instrument",
-  "description": "The instrument now, read only: whether it can be reached, its state, and the request that holds it.",
+  "description": "Read backend availability and request lock. Export access alone cannot establish analyzer readiness.",
   "inputSchema": {
    "properties": {},
    "title": "instrumentArguments",

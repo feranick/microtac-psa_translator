@@ -11,19 +11,23 @@ requires-python = ">=3.14"
 authors = [{ name = "Nicola Ferralis" }]
 dependencies = [
     "lab_translator==2026.12.15.5",           # labt: the facility layer (installer/labt.py fetches its tag)
-    # TEMPLATE: the instrument's own libraries (its SDK, numpy for its data...): as many as it needs
+    "pyserial==3.5",
 ]
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.2"]
-test = ["pytest>=7", "pyserial==3.5"]  # tools/flex_link.py, the commissioning probe
+test = ["pytest>=7"]
 
 [project.scripts]
 psat = "psa_translator.cli:main"
 psat-mcp = "psa_translator.mcp_server:main"
 
 [tool.setuptools]
-packages = ["psa_translator"]
+packages = ["psa_translator", "psa_translator.sim"]
+
+[tool.setuptools.package-data]
+"psa_translator" = ["read_sops.ps1"]
+"psa_translator.sim" = ["*.csv", "*.json"]
 
 [tool.setuptools.dynamic]
 version = { attr = "psa_translator.__version__" }

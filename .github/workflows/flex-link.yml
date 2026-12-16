@@ -10,6 +10,7 @@ on:
       - "installer/flex_link*"
       - "psa_translator/__init__.py"
       - "tools/flex_link.py"
+      - "psa_translator/flex_link.py"
       - "tests/test_flex_link.py"
   workflow_dispatch:
 

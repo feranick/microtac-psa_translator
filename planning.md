@@ -57,8 +57,8 @@ what it can set and read back, what it cannot.
 - To find out: which analyzer this PC drives (sets `instrument_name`); where FLEX's database lives and in what
   format; what FLEX's Security section enforces (accounts in FLEX itself, beside labt's).
 
-**2026-12-15, FLEX's own folder** (Nicola's copy of `C:\Microtrac\FLEX 12.2.0`, with its 44 manuals, the
-databases, the logs and the configuration):
+**2026-12-15, archived FLEX folder** (Nicola's copy of `C:\Microtrac\FLEX 12.2.0`).
+The live Sync configuration and CSV export below supersede these archive assumptions.
 
 - **The analyzer**: an S3000-family bench (FLEX's configuration: `bench_type` 14, bench on COM1, the Sample Delivery
   Controller (SDC) installed, the ASVR on COM2; its error log has `S3000_COLLECT_STATUS_CODES_CANCELLED`, and "not
@@ -87,7 +87,7 @@ databases, the logs and the configuration):
    one, psat (pyserial) opens the other. A serial port is not tied to a desktop session, so the bridge may not be
    needed (to try over SSH first: GUIDE.md section 3); FLEX itself runs in the desktop, with its live measurement
    display open and Remote Control enabled.
-2. **A study's result is FLEX's own exported file** (the `.DAT` written after the measurement, parsed by psat),
+2. **A study's result is FLEX's own exported file** (CSV on the commissioned PC, parsed by psat),
    read back, never what psat asked; the `7` requests only for a quick look.
 3. **`L` is a person at FLEX**: psat reports it and stops. It never sends `R` by itself: taking control back from a
    person is a go-ahead of its own.
@@ -134,3 +134,67 @@ Secure Boot enabled. Try [SerialLoom 0.5.1](docs/serialloom.md) and `tools/flex_
 virtual pair. The standalone probe passed both directions on macOS pseudo-terminals and received a
 simulated `K` after 2.1 seconds. Windows driver loading, bidirectional transfer, FLEX's
 `1` response and session persistence are pending at the PC.
+
+**2026-12-16, live commissioning started on the PSA PC.**
+The local automated suite passed (66 tests). The live PC runs Windows 11 Enterprise x64,
+build 26200, with Secure Boot enabled and FLEX 12.2.0.0. Its connected device identifies as
+**Microtrac Sync Analyzer**, with the Sync serial port on **COM3**, both healthy. This supersedes
+the earlier S3000/S3500 inference from the service archive; the physical model label is still
+to be checked. Existing com0com devices report errors and were left unchanged.
+
+Installed the checksum-verified FLEX Link pilot and SerialLoom 0.5.1. The USBip controller is
+healthy, both bundled driver catalogs have valid Microsoft signatures, and Secure Boot stayed
+enabled. The actual dedicated pair is **COM4 (FLEX) / COM5 (probe)**; it passed both directions
+over SSH and in the signed-in desktop session. FLEX itself has not yet been commanded.
+The next check is `1` -> `K` with FLEX idle in its live measurement display and Remote Control
+enabled on COM4 at 115200 baud, CR LF. The [commissioning record](docs/commissioning.md)
+tracks evidence, configuration backup, effective port names and remaining checks.
+
+**2026-12-16, FLEX acknowledgement passed.** With FLEX Remote Control active on COM4 at
+115200 baud / CR LF and the live measurement display open, a single `1` sent through COM5
+returned `K` in 2.005 s over SSH. A separate one-shot check in desktop session 1 returned
+`K` in 2.001 s. No motion, measurement, sample-delivery or `R` command was sent.
+
+**2026-12-16, Set Zero passed.** After the operator confirmed readiness,
+command `3` was sent once over SSH. FLEX returned only `K` after
+39.023 s, consistent with acknowledgement after Set Zero completes. The command was not
+retried; no `R`, Run or sample-delivery command was sent.
+
+**2026-12-16, ground-coffee SOP selected.** FLEX's live Select Saved SOP combo contains 27
+named SOPs, including `CAFFE`, `COFFEE` and `COFFEE_MYSTERY`. (An earlier zero-entry read used
+a stale native control handle.) The exact `CAFFE` entry was selected, its "Do you want to load
+this SOP?" dialog was accepted once, and FLEX readback changed from Base SOP `COFFEE`,
+`User Modified: YES` to Base SOP `CAFFE`, `User Modified: NO`.
+
+**2026-12-16, ground-coffee auto-sequence passed.** With a sample loaded and the operator's
+explicit authorization, the identifiers were set to title `Codex ground coffee CAFFE`, sample
+ID 1 `ground coffee`, and sample ID 2 `CAFFE`, then one Run (`4`) was sent. FLEX returned
+undocumented `S` after 43.436 s while collection was still running. The run later completed as
+database record 27, run 1 of 1, acquired 12:41 PM. No trailing serial byte was pending. The
+translator must treat `S` as started/in progress and await a matching export rather than retry
+or report completion. Auto-Export produced a parseable CSV with the full channel distribution,
+percentiles, peaks and summary values, plus graph JPEG and information HTML artifacts.
+
+**2026-12-16, first read-only workflows (2026.12.16.2).** [TESTING.md](TESTING.md)
+and [commands.json](docs/commands.json) now track the known selectors and commissioning
+cases. R1 returned N for 701 following a clean ping. Leave its cause open. The completed
+coffee display showed DRY TURBO. Keep the SDC cases blocked pending accessory verification.
+The first pilot closed the port on S, so the next supervised A2 must observe the same open
+port through completion. The [evidence log](docs/commissioning.md) records the file replay.
+Next, check the installed export reader and a fresh chat (C1–C3), resolve read framing
+and model applicability, then validate SOP reads before enabling any writes.
+
+**2026-12-16, display reads and saved SOP search (2026.12.16.3).** Binary selectors
+resolved R1. All eight applicable reads worked on the coffee result, including the entire
+distribution via 708. See [the updated mapping](docs/flex_remote_control.md). The agent can
+search a saved two-list capture with `list_sops`. Next validate a fresh capture and current
+SOP readback, then compare unchanged display settings on another known result. Check a populated
+Size Percent table when available. No automatic SOP load or record switch.
+
+**2026-12-16, read-only integration (2026.12.16.4).** The live R6 reader found 27 saved
+SOPs and CAFFE with User Modified YES. See [commissioning](docs/commissioning.md) for the
+earlier NO and the time of each check. `current_sop` uses the open desktop chooser.
+`display_result` uses a verified virtual endpoint with dialogs closed. Both passed packaged
+simulator checks. Eight archived channel tables passed offline parsing without record IDs.
+Next compare a second identified result under the same display configuration (R2–R4),
+then check the installed workflows and fresh chat (C1–C5). Keep writes disabled.

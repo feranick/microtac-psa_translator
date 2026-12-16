@@ -52,7 +52,14 @@ def verbs() -> dict:
     def snapshot(ctx):
         return {"snapshot": instrument.local().snapshot(), "dialogs": instrument.local().dialogs()}
 
+    def current_sop(ctx):
+        if config.simulated():
+            return instrument.local().current_sop()
+        from . import sops
+        return {"simulated": False, **sops.desktop_read()}
+
     return {"ping": bridge.Verb(ping, 5, tier=0, doc="a round trip: nothing touched"),
+            "current_sop": bridge.Verb(current_sop, 25, tier=0, doc="read the visible Measurement SOP window"),
             "status": bridge.Verb(status, 30, tier=0, doc="the instrument now, read in this session"),
             "snapshot": bridge.Verb(snapshot, 60, tier=0, doc="everything readable, and the software's dialogs")}
 

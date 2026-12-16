@@ -1,0 +1,131 @@
+"""Commissioning captures stay separate from live hardware control."""
+import json
+from pathlib import Path
+
+import pytest
+
+from psa_translator import api, bridge, config, display, exports, instrument, profile, sops
+
+
+def captures():
+    return json.loads((Path(display.__file__).parent / "sim/sync_display.json").read_text())
+
+
+def test_readback_matches_coffee():
+    evidence_path = Path(__file__).parent / "data/commissioning-2026-12-16.json"
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    pilot = evidence["coffee_pilot"]
+    assert pilot["events"][-1]["reply"] == "S" and not pilot["serial_completion_confirmed"]
+    assert json.loads((evidence_path.parent / evidence["corrected_capture"]).read_bytes()) == captures()
+    decoded = display.decode(captures())
+    assert decoded["loading_factor"] == pilot["html_report"]["loading_factor"] == 0.1815
+    assert decoded["size_percent_slots"] == [{"size_um": 0, "percentile": 0}] * 10
+    assert len(decoded["peaks"]) == 3 and len(decoded["channels"]) == 50
+    expected = pilot["subsequent_export"]
+    csv = (config.export_dir() / expected["filename"]).read_bytes()
+    assert exports.parse(csv)["record"] == expected["record"]
+    assert expected["percentiles_um"].items() <= decoded["percentiles_um"].items()
+    assert len(decoded["channels"]) == expected["channels"]
+    assert display.compare(captures(), csv)["all_compared_values_match"]
+    result = display.compare(captures(), csv.replace(b"412.7", b"412.8"))
+    assert not result["all_compared_values_match"] and not result["matches"]["MV(um)"]
+
+
+@pytest.mark.parametrize("invalid", [{"tx_hex": "37 30 31"}, {"payload": "\r\nnan\r\n"},
+                                     {"payload": "\r\n0.1815"}, {"reply": "N"}, {"payload": "\r\n"}])
+def test_bad_frames(invalid):
+    rows = captures()
+    rows[1].update(invalid)
+    with pytest.raises(ValueError):
+        display.decode(rows)
+
+
+def test_incomplete_capture():
+    with pytest.raises(ValueError, match="Missing"):
+        display.decode(captures()[:-1])
+
+
+def test_list_sops_workflow(tmp_path, monkeypatch):
+    request = {"catalog": {"kind": "list_sops", "match": "Coffee"}}
+    result = api.run_studies(request, inline=True)["results"]["catalog"]
+    assert result["snapshot_only"] and not result["active_sop_known"]
+    assert result["sops"] == ["COFFEE", "COFFEE_MYSTERY"]
+    assert result["total"] == 3 and result["simulated"]
+    fixture = config.sop_snapshot()
+    monkeypatch.setenv("PSAT_MODE", "instrument")
+    monkeypatch.setenv("PSAT_EXPORT_DIR", str(tmp_path / "no_csv"))
+    monkeypatch.setenv("PSAT_SOP_SNAPSHOT", str(fixture))
+    profile.set_value("reviewed", True)
+    result = api.run_studies(request, inline=True)["results"]["catalog"]
+    assert result["matched"] == 2 and not result["simulated"]
+    for bad in ({"path": "any.json"}, {"match": []}, {"match": "x" * 129}):
+        assert not api.validate_request({"bad": {"kind": "list_sops", **bad}})["ok"]
+
+
+def test_stale_or_ambiguous_chooser_is_rejected(tmp_path):
+    snapshot = tmp_path / "capture.json"
+    pairs = json.loads(config.sop_snapshot().read_text())
+    for malformed in ([], [{"count": 0, "items": []}], pairs[:1], [pairs[1], pairs[1]],
+                      [dict(pairs[0], count=1), pairs[1]]):
+        snapshot.write_text(json.dumps(malformed))
+        with pytest.raises(ValueError):
+            sops.list_sops(snapshot)
+    pairs[0]["items"][0]["text"] = "COFFEE"
+    snapshot.write_text(json.dumps(pairs))
+    with pytest.raises(ValueError, match="ambiguous"):
+        sops.list_sops(snapshot)
+
+
+def test_current_sop_is_read_from_both_fields():
+    lists = json.loads(config.sop_snapshot().read_text())
+    data = {"base_sop": "CAFFE", "user_modified": True, "observed_at": "2026-12-16T13:11:19-05:00",
+            "lists": lists}
+    assert sops.current(data)["user_modified"] is True
+    assert sops.current(dict(data, user_modified=False))["user_modified"] is False
+    for bad in ({"base_sop": "LAST USED"}, {"user_modified": "NO"}, {"observed_at": "2026-12-16"}):
+        with pytest.raises(ValueError):
+            sops.current({**data, **bad})
+
+
+def test_real_sop_never_uses_snapshot_or_simulator(monkeypatch):
+    monkeypatch.setenv("PSAT_MODE", "instrument")
+    reader = instrument.connect()
+    monkeypatch.setattr(bridge.Link, "heartbeat", lambda self: {"alive": True, "mode": "sim"})
+    with pytest.raises(RuntimeError, match="unknown"):
+        reader.current_sop()
+    monkeypatch.setattr(bridge.Link, "heartbeat", lambda self: {"alive": True, "mode": "instrument"})
+    monkeypatch.setattr(bridge.Link, "call", lambda *a, **kw: {"simulated": True})
+    with pytest.raises(RuntimeError, match="unknown"):
+        reader.current_sop()
+
+
+def test_live_read_kinds_and_simulator():
+    for kind in ("current_sop", "display_result"):
+        assert not api.validate_request({"x": {"kind": kind, "port": "COM3"}})["ok"]
+    chooser = {"a": {"kind": "current_sop"}}
+    measurement = {"b": {"kind": "display_result", "channels": True}}
+    assert not api.validate_request({**chooser, **measurement})["ok"]
+    a = api.run_studies(chooser, inline=True)["results"]["a"]
+    b = api.run_studies(measurement, inline=True)["results"]["b"]
+    assert a["simulated"] and a["user_modified"] and a["base_sop"] == "CAFFE"
+    assert b["simulated"] and b["record"] is None and len(b["channels"]) == 50
+    assert b["percentiles_um"]["D50"] == 372.9
+    instrument.local()._write(chooser_open=False)
+    with pytest.raises(RuntimeError, match="unknown"):
+        instrument.local().current_sop()
+
+
+def test_historical_channel_export():
+    channels = display.decode(captures())["channels"]
+    table = [["Size(um)", "%Chan", "%Pass"] * 4]
+    for i in range(36):
+        row = []
+        for j in range(i, i + 144, 36):
+            row.extend(map(str, channels[j].values()) if j < len(channels) else [""] * 3)
+        table.append(row)
+    data = "\r".join(",".join(row) for row in table).encode()
+    assert exports.parse_channel_table(data) == channels
+    with pytest.raises(ValueError):
+        exports.parse_channel_table(data.rsplit(b"\r", 1)[0])
+    with pytest.raises(ValueError):
+        exports.parse(data)

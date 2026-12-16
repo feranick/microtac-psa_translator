@@ -55,7 +55,7 @@ def stage(folder):
     shutil.rmtree(source)
     shutil.copy2(setup, folder)
     shutil.copy2(license_file, folder)
-    shutil.copy2(ROOT / "tools" / "flex_link.py", folder)
+    shutil.copy2(ROOT / "psa_translator" / "flex_link.py", folder)
     shutil.copyfile(HERE / "flex_link_guide.txt", folder / GUIDE)
 
 

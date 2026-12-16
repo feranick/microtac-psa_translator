@@ -47,6 +47,12 @@ def test_an_unknown_verb_is_an_answer(served):
     assert "jump" in str(e.value)
 
 
+def test_current_sop_is_a_read_only_bridge_call(served):
+    result = bridge.Link().call("current_sop", timeout_s=5)
+    assert result["simulated"] and result["user_modified"]
+    assert bridge.verbs()["current_sop"].tier == 0
+
+
 def test_the_task_opens_the_session_window():
     cmd, args = bridge.command()
     assert args == "-m psa_translator.cli session --minimized" and bridge.TASK == "psat session"
