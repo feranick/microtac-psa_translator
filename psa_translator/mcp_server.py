@@ -12,7 +12,7 @@ import argparse
 import functools
 import inspect
 
-from . import api
+from . import api, studies
 
 try:  # MCP Python SDK 2.x
     from mcp.server.mcpserver import MCPServer as _Server
@@ -21,7 +21,7 @@ except ImportError:  # 1.x
     from mcp.server.fastmcp import FastMCP as _Server
     from mcp.server.fastmcp.exceptions import ToolError
 
-INSTRUCTIONS = """psat reads historical FLEX exports and the open SOP window for the Microtrac Sync.
+_INSTRUCTIONS = """psat reads historical FLEX exports and the open SOP window for the Microtrac Sync.
 There is no hardware control. For current_sop report base_sop, user_modified and observed_at together.
 If modified, active settings may differ from the saved SOP. If unavailable, report unknown. Never infer
 the current SOP from a measurement, saved chooser snapshot or sample ID.
@@ -44,7 +44,8 @@ order they run: they may reach psat sorted alphabetically); study_status(request
 
 Reporting: what the tools returned, and nothing presented as more than that (instront, at the PC, 2026-12-12).
 - Values in the unit FLEX shows (returned with each value), as on its screen; a conversion only beside it,
-  never in its place.
+  never in its place. Each value by itself: no link between two values, no cause, no "as expected" (each instrument
+  and study_status answer repeats this in `reporting`; follow it).
 - An error: FLEX's own words, as returned. psat does not know its cause: do not guess one, and say it
   is not known.
 - What to do in FLEX: only what psat's answers say (a refusal's text, a warning). Its menus, procedures
@@ -54,6 +55,7 @@ Reporting: what the tools returned, and nothing presented as more than that (ins
 - compacted in an answer: those lists are evenly spaced items of longer ones (shown of how many, the first and the
   last among them), the full data in the request's results on the instrument PC: never present them as every value,
   nor compute a result from them as if complete.
+@@REPORTING_RULES@@
 
 The go-ahead: some kinds need a person to allow them first. When study_status shows awaiting_confirmation, show its
 question word for word and say where it can be answered (answer_in). Call confirm only with the person's own
@@ -64,6 +66,16 @@ Limits come from the profile a person reviewed; you cannot change them. On a sha
 through labt-client) the limits are this account's, set by the instrument's admin: a refusal says so and whom to
 ask; never suggest a way around it."""
 
+
+def instructions(rules: str = "") -> str:
+    """INSTRUCTIONS with the PSA's own reporting lines after the template's (studies.REPORTING_RULES: its software's
+    names and units, what never to rename...). The template's bullets stay as they are, so a later change to them
+    merges at `copier update` (duettat 2026-12-16: its own edits to these bullets conflicted with the template's)."""
+    lines = "\n".join(line.rstrip() for line in (rules or "").strip("\n").splitlines())
+    return _INSTRUCTIONS.replace("@@REPORTING_RULES@@\n", lines + "\n" if lines.strip() else "")
+
+
+INSTRUCTIONS = instructions(getattr(studies, "REPORTING_RULES", ""))
 server = _Server("psat", instructions=INSTRUCTIONS)
 USER_TOOLS = ("study_format", "validate_studies", "instrument", "run_studies", "study_status", "confirm", "cancel",
               "jobs")       # what a facility user's session serves (labt.sessions.MCPTools)

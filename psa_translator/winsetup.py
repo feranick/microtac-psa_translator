@@ -78,9 +78,13 @@ def uninstall(bindir: Path, log: W.Log) -> int:
     return 2 if log.warnings else 0
 
 
-def connect(user: str | None = None, host: str | None = None, on_path: bool = False) -> str:
-    """`psat connect`: the entry and its check, printed by the CLI and written to ~/psat/connect.txt."""
+def connect(user: str | None = None, host: str | None = None, on_path: bool | None = None) -> str:
+    """`psat connect`: the entry and its check, printed by the CLI and written to ~/psat/connect.txt.
+    on_path None: `psat-mcp` when this is the installed setup and its bin is on the PATH (as the installer's
+    connect.txt), else this Python's full path (a pip install); True or False to choose (labt 2026.12.16.1)."""
     from . import config
+    if on_path is None:
+        on_path = W.installed_on_path("psat")
     target = f"{user or getpass.getuser()}@{host or W.this_host()}"
     text = connect_text(W.console_python(sys.executable), on_path, target)
     W.write_connect(config.home(), text, W.Log())

@@ -22,6 +22,13 @@ GO_AHEAD_KINDS = ("move",)                  # a person allows these first, at th
 # lists of numbers, of rows of numbers or of records of numbers, whatever their names (instront 2026.12.12).
 WHOLE_IN_CHAT = ("channels", "peaks", "sops")
 CUT_IN_CHAT = "all"
+# A line of this instrument's own after labt's reporting note, in every `instrument` and `study_status` answer
+# (labt 2026.12.16.1: chats linked values of their own accord despite the instructions; the note travels with them).
+REPORTING = ""
+# This instrument's own reporting rules, as bullets ("- ..."), put after the template's in the MCP server's instructions
+# (its software's names and units, what never to rename): write them here, not in mcp_server.py, so the template's
+# own bullets merge at each `copier update` (labt 2026.12.16.2).
+REPORTING_RULES = ""
 
 FORMAT = {
     "kinds": {

@@ -1,6 +1,6 @@
 # Building psat: the guide
 
-psat was generated from labt's translator template (labt 2026.12.15.5). It already runs, end to end, on a
+psat was generated from labt's translator template (labt 2026.12.16.3). It already runs, end to end, on a
 simulated instrument: the study format and its validation, a request in its own process, the instrument lock (one
 request at a time, whoever's), the go-ahead of a person before anything moves, STOP, the MCP server, the facility
 mode (policy, usage, sessions, the session window, the admin page) and its own labt-client release. What is left is
@@ -49,7 +49,10 @@ question), `profile.py` (the instrument's limits), `facility.py` (the `Limit`s a
 `runner.py` (`KIND_RUNNERS`), `mcp_server.py` (`INSTRUCTIONS`), `bridge.py` (the verbs in the desktop session),
 `session.py` (`Panel.rows`: the instrument in the session window), `winsetup.py` (the imports and checks at install),
 `installer/` (the instrument's own steps),
-`.github/workflows/release.yml` (the client's title and keywords), `pyproject.toml` (the instrument's libraries).
+`.github/workflows/release.yml` (the client's title and keywords), `pyproject.toml` (the instrument's libraries: its
+SDK, numpy for its data..., as many as it needs, **below the line `# the instrument's own libraries go below this
+line`**; keep that line, right under labt's pin: it keeps the pin apart from them, so a pin move merges at `copier
+update`, where the two side by side conflicted at every labt version).
 
 ## 3. Finding the control surface
 
@@ -164,7 +167,15 @@ records of numbers (instront took its tables out before compacting and put them 
 **The reporting rules** in `mcp_server.INSTRUCTIONS` (instront, from what chats did at the PC): values in the unit the
 software shows, a conversion only beside it; an error in the software's own words, its cause said to be unknown;
 how to operate the software only from psat's answers, anything else marked as the chat's suggestion. Keep them,
-in FLEX's own terms.
+in FLEX's own terms, **in `studies.REPORTING_RULES`** (bullets, put after the template's): the template's
+own bullets then stay as they are and merge at each `copier update` (duettat: its edits to them conflicted). Each value by itself: chats link two values of their own accord ("0 µA, as you'd expect
+with the shutters closed", duettat C3) despite the instructions and the tool's description, so labt's note rides in
+every `instrument` and `study_status` answer (`reporting`); a line of the instrument's own goes in
+`studies.REPORTING`. **Check it as duettat did:** in a new chat, "What is the the PSA's state?", and read the
+answer for any link between two values, any cause, any "expected". duettat's result (2026-12-16, C3): three runs
+with the rule in the instructions, then also in the tool's description, each linked two values; the first run with
+the note in the answer (and duettat's line aimed at that clause) linked none. One run, one instrument: each
+translator's own check says whether labt's note alone is enough for it.
 
 Write the simulator early and keep it honest: the same verbs, plausible values, the instrument's slowness where it
 matters (a move that takes time can be stopped), and its failures (dsxt's simulator can be told to fail an autofocus;
@@ -246,6 +257,10 @@ labt's white paper (`docs/archive/ADOPTING_LABT.md`, section 7) lists each with 
 | a spectrum, a curve or a list of images filling the chat's context | `mcp_server._compacted` (labt's `compact`): at most 30 evenly spaced items per list, said in `compacted`, the full data in the request's results; the CLI answers whole |
 | `bridge start` over SSH fails with 0x8007010B, "The directory name is invalid" (instront, a new account) | labt's `winsetup` makes the task's working folder first (2026.12.14.1) |
 | the instrument's own warnings (a prompt on screen) only under `instrument` in `instrument status`, unseen (instront) | `api.instrument()` lists them at the top, then the dialogs' (2026.12.14.1) |
+| a chat links two values or gives a cause of its own ("as you'd expect with the shutters closed", duettat) | labt's `reporting` note in every `instrument` and `study_status` answer (2026.12.16.1); the instrument's own line in `studies.REPORTING`; a new chat's check: section 6 |
+| `psat connect` printed the full python.exe form from the installed setup (duettat) | it gives `psat-mcp` when the setup's bin is on the PATH (labt 2026.12.16.1); `--full-path` for the other |
+| `copier update` marks CHANGELOG.md's whole table, or the INSTRUCTIONS' reporting bullets, as a conflict (duettat) | CHANGELOG.md, planning.md and README.md are the project's own (never overwritten, labt 2026.12.16.2); the instrument's reporting lines in `studies.REPORTING_RULES` |
+| every labt pin move conflicts in `pyproject.toml` (the pin's line beside the instrument's libraries) | the libraries below `# the instrument's own libraries go below this line`, which stays (labt 2026.12.16.3) |
 | a results table cut to 30 rows in the chat (instront) | `studies.WHOLE_IN_CHAT` names it (or `CUT_IN_CHAT = "series"`): section 6 |
 | the template's tests rewritten for the instrument's kinds, conflicting at every `copier update` (instront) | the kinds in `tests/this_instrument.py` (yours: never overwritten); the template's tests unchanged: section 6 |
 

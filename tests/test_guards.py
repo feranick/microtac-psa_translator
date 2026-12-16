@@ -80,6 +80,31 @@ def test_a_dialog_of_the_software_refuses_a_request_and_shows():
 
 
 
+def test_the_instrument_s_reporting_rules_follow_the_template_s():
+    """studies.REPORTING_RULES go after the template's own Reporting bullets (labt 2026.12.16.2: duettat's own edits to
+    those bullets conflicted at each update); with none, the instructions read as the template's."""
+    from psa_translator import mcp_server
+    assert "@@" not in mcp_server.INSTRUCTIONS
+    t = mcp_server.instructions("- Name each part as the software does.\n- Units: nm, µA.\n")
+    assert t.index("as if complete.") < t.index("- Name each part") < t.index("- Units: nm, µA.") < t.index("The go-ahead")
+    assert "as if complete.\n\nThe go-ahead" in mcp_server.instructions("") and "\n\n\n" not in t
+
+
+def test_the_reporting_note_travels_with_the_values(monkeypatch):
+    """duettat C3 (2026-12-16): new chats linked two values of their own accord ("0 µA, as you'd expect with the
+    shutters closed") despite the instructions and the tool's description; labt's note now rides in every
+    instrument and study_status answer, with this instrument's own line after it (studies.REPORTING)."""
+    from lab_translator import reporting
+    from psa_translator import studies
+    out = api.instrument()
+    assert out["ok"] and out["reporting"].startswith(reporting.NOTE)
+    monkeypatch.setattr(studies, "REPORTING", "Name each detector as the software does.")
+    assert api.instrument()["reporting"] == reporting.NOTE + " Name each detector as the software does."
+    r = api.run_studies({"w": I.QUICK}, wait_s=0, inline=True)
+    st = until(ended(r["request"]))
+    assert st["results"] and st["reporting"].endswith("Name each detector as the software does.")
+
+
 def test_the_instrument_s_own_warnings_reach_the_top(monkeypatch):
     """instront 2026.12.14.1: status()'s warnings stayed under `instrument` (a Bluehill prompt open on screen) and the
     operator, reading the top level, saw none. Now the top level lists them first, then the dialogs'."""

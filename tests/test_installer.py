@@ -61,6 +61,23 @@ def test_psat_connect_prints_and_writes_the_entry(capsys):
     assert text.strip() in out and "me@pc.example.org" in text and "-m psa_translator.cli instrument'" in text
 
 
+def test_psat_connect_gives_psat_mcp_from_the_installed_setup(capsys, monkeypatch):
+    """duettat 2026-12-16: from the installed setup (its bin on the PATH) the entry is `psat-mcp`, as the
+    installer's connect.txt; --full-path, or a pip install, gives this Python's full path (labt 2026.12.16.1)."""
+    from lab_translator import winsetup as W
+    monkeypatch.setattr(W, "installed_on_path", lambda tool, python=None, path=None: True)
+    assert cli.main(["connect", "--user", "me", "--host", "pc"]) == 0
+    out = capsys.readouterr().out
+    assert '"psat-mcp"' in out and "-m psa_translator.mcp_server" not in out
+    assert cli.main(["connect", "--user", "me", "--host", "pc", "--full-path"]) == 0
+    assert "-m psa_translator.mcp_server" in capsys.readouterr().out
+    monkeypatch.setattr(W, "installed_on_path", lambda tool, python=None, path=None: False)
+    assert cli.main(["connect", "--user", "me", "--host", "pc"]) == 0
+    assert "-m psa_translator.mcp_server" in capsys.readouterr().out
+    assert cli.main(["connect", "--user", "me", "--host", "pc", "--on-path"]) == 0
+    assert '"psat-mcp"' in capsys.readouterr().out
+
+
 def test_an_update_in_progress_ends_psat_at_once(tmp_path, monkeypatch):
     """psat-installing beside the Python's folder: importing the package ends the process (exit 75)."""
     (tmp_path / "python").mkdir()
@@ -112,3 +129,11 @@ def test_the_nsis_script_compiles(tmp_path):
                         str(INSTALLER / "psat.nsi")], capture_output=True, text=True)
     assert p.returncode == 0, p.stdout + p.stderr
     assert out.stat().st_size > 50_000
+
+
+def test_the_labt_pin_is_kept_apart_from_the_instrument_s_libraries():
+    """labt 2026.12.16.3: the pin's line, then a fixed line, then the instrument's own libraries: a pin move at
+    `copier update` then never touches a line next to theirs, and merges on its own."""
+    lines = (ROOT / "pyproject.toml").read_text().splitlines()
+    pin = next(i for i, line in enumerate(lines) if line.strip().startswith('"lab_translator=='))
+    assert lines[pin + 1].strip() == "# the instrument's own libraries go below this line"
