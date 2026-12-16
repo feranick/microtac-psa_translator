@@ -1,0 +1,58 @@
+name: FLEX link pilot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/flex-link.yml"
+      - "installer/build_installer.py"
+      - "installer/build_flex_link.py"
+      - "installer/flex_link*"
+      - "tools/flex_link.py"
+      - "tests/test_flex_link.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Build the pilot
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe") -and !(Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE) { throw "NSIS installation failed" }
+          }
+          python installer/build_flex_link.py
+      - name: Check the packaged runtime and shortcuts on Windows
+        shell: pwsh
+        run: |
+          $zip = Get-Item dist\PSA-FLEX-Link-*.zip
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath deployment
+          $exe = Get-Item deployment\*-setup.exe
+          $expected = (Get-Content deployment\SHA256.txt).Split(' ')[0]
+          if ((Get-FileHash $exe.FullName).Hash -ne $expected) { throw "Setup hash mismatch" }
+          $setup = Start-Process $exe.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode) { throw "Installation failed ($($setup.ExitCode))" }
+          $dir = "$env:ProgramFiles\PSA FLEX Link"
+          $menu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\PSA FLEX Link"
+          foreach ($item in 'Pilot guide', 'Install SerialLoom 0.5.1', 'Test FLEX link') {
+            if (!(Test-Path "$menu\$item.lnk")) { throw "Missing shortcut: $item" }
+          }
+          & "$dir\runtime\python.exe" -B "$dir\flex_link.py" ports
+          if ($LASTEXITCODE) { throw "Port listing failed" }
+          $remove = Start-Process "$dir\Uninstall.exe" -ArgumentList '/S', "_?=$dir" -Wait -PassThru
+          if ($remove.ExitCode -or (Test-Path "$dir\runtime") -or (Test-Path $menu)) { throw "Removal failed" }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: PSA-FLEX-Link-x64
+          path: deployment/
+          if-no-files-found: error

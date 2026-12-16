@@ -1,0 +1,56 @@
+PSA FLEX Link pilot | Windows x64
+=================================
+
+1. Prepare
+   Use an idle instrument PC, Windows 10 build 18362 or newer or Windows 11.
+   Check System Information (msinfo32) for Secure Boot State = On.
+   Record the existing FLEX Remote Control settings and port assignments.
+   Reserve COM1 for the analyzer and COM2 for the ASVR. Close FLEX.
+
+2. Install
+   Extract the ZIP. Compare the setup file's SHA-256 with SHA256.txt using
+   Get-FileHash in PowerShell. Run the PSA-FLEX-Link setup as administrator.
+   Both setup programs are unsigned. Follow the site's software policy.
+   The pilot includes Python and pySerial. It installs in Program Files.
+
+   For a new installation, use Start > PSA FLEX Link > Install SerialLoom 0.5.1.
+   This installs a virtual USB controller, a USB filter and a helper service.
+   WebView2 may need an internet connection. If SerialLoom already exists,
+   check its version and existing connections before making changes.
+   Check Device Manager for a healthy USBip emulated controller and check
+   that the PC's existing USB devices work. Confirm Secure Boot is still on.
+
+3. Create the link
+   As the normal FLEX user open SerialLoom. Choose Virtual pair. Assign two
+   unused ports, for example COM5 for FLEX and COM6 for psat. Check the pair
+   is running and connects only those two virtual ports. Keep the app in
+   the tray. On shared PCs the helper lets signed-in users change ports.
+   Remove the helper in Settings after setup if those changes need admin rights.
+
+4. Run Start > PSA FLEX Link > Test FLEX link
+   With FLEX closed, enter both port names and type PAIR to test both ways.
+   After a pass, open FLEX. In Configuration > Hardware Configuration >
+   Remote Control, choose the FLEX end, 115200 baud and CR LF. Open the live
+   measurement display and select Tools > Enable Remote Control.
+   Verify normal analyzer communication. With FLEX idle, type PING once.
+
+   The probe sends one ASCII 1. Expect K after about two seconds. For L,
+   leave the operator in control. For D, check the live measurement screen.
+   For N or E, check FLEX messages and logs. For timeout, inspect the pair
+   and the SerialLoom monitor. The check stops after one attempt.
+
+5. Save the result
+   Paste %LOCALAPPDATA%\PSA FLEX Link into File Explorer to find the report.
+   Record the Windows build and whether the pair returns after sign-in.
+   To repeat just the ping via Windows PowerShell or SSH with FLEX active,
+   substitute your psat port in the following two lines.
+
+   $dir = "$env:ProgramFiles\PSA FLEX Link"
+   & "$dir\runtime\python.exe" -B "$dir\flex_link.py" ping COM6
+
+6. Restore
+   Restore the original Remote Control configuration and enable state.
+   Close FLEX before removing the test pair. Check normal local operation.
+   Windows Settings > Apps > PSA FLEX Link removes the pilot. Reports stay
+   in your profile. SerialLoom has its own uninstall which removes all its
+   virtual ports. Check for other users of that software before removal.

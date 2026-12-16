@@ -84,7 +84,6 @@ and Appendix B for using it with a LIMS). That file, not the `7` requests, is a 
 
 ## Reaching the port from psat
 
-FLEX and psat run on the same PC, so the two ends need a serial link between two of its ports: a virtual null-modem
-pair (com0com, for example: FLEX on one port, psat on the other), or two USB-serial adapters and a null-modem cable.
-The analyzer itself uses COM1 (`bench_com_port` 1); COM2 is set for the ASVR. A serial port is not tied to a desktop
-session, so psat's side should work over SSH too (to be tried: planning.md).
+FLEX and psat run on the same PC. Use a dedicated null-modem pair for Remote Control. COM1 belongs to the
+analyzer and COM2 is configured for the ASVR. The [SerialLoom pilot](serialloom.md) checks a virtual pair
+with Secure Boot enabled, then asks FLEX for a single acknowledgement from the desktop and over SSH.

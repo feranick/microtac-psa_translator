@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.2"]
-test = ["pytest>=7"]
+test = ["pytest>=7", "pyserial==3.5"]  # tools/flex_link.py, the commissioning probe
 
 [project.scripts]
 psat = "psa_translator.cli:main"

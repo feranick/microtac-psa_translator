@@ -101,7 +101,7 @@ databases, the logs and the configuration):
 **To find at the PC** (phase 1, before any code that sends a command):
 
 - the analyzer's model and serial number; whether the SDC is the wet sample handling used;
-- a free pair of COM ports for the link (com0com installed as an Administrator: a signed driver); FLEX's Remote
+- a free pair of COM ports for the link (see the SerialLoom pilot below); FLEX's Remote
   Control tab set to one of them, 115200 baud, delimiter CR LF;
 - whether Remote Control stays enabled across FLEX restarts, or is enabled each time (Tools menu);
 - `1` answered `K` from psat's side, over SSH as well as at the desktop;
@@ -129,4 +129,8 @@ used.
 
 ## 3. Phases at the instrument
 
-TEMPLATE: each phase written down before it is run (GUIDE.md, section 7).
+**2026-12-16, phase 1 link check proposed.** The installed com0com driver reportedly fails to load with
+Secure Boot enabled. Try [SerialLoom 0.5.1](docs/serialloom.md) and `tools/flex_link.py` with a dedicated
+virtual pair. The standalone probe passed both directions on macOS pseudo-terminals and received a
+simulated `K` after 2.1 seconds. Windows driver loading, bidirectional transfer, FLEX's
+`1` response and session persistence are pending at the PC.

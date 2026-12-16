@@ -29,6 +29,8 @@ pytest -q tests                     # on the simulated instrument
 
 ## Documents
 
+For the first Windows serial check, see the [SerialLoom and FLEX pilot](docs/serialloom.md).
+
 `INSTALL.md` (installing on the instrument PC), `GUIDE.md` (how to build psat for the instrument),
 `CHANGELOG.md`, `planning.md`.
 

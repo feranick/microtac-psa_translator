@@ -1,5 +1,9 @@
 # Changelog
 
+**FLEX link pilot 2026.12.16.1** — Standalone Windows installer and guided SerialLoom pair and FLEX
+acknowledgement tests. The [pilot guide](docs/serialloom.md) covers deployment and checks at the PC.
+The pilot has its own version and runs alongside psat.
+
 | Version | What and why |
 |---|---|
 | 2026.12.15.1 | Generated from labt's translator template (labt 2026.12.15.5): runs on the simulated instrument with the placeholder kinds `wait` and `move`. |
