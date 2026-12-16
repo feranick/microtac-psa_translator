@@ -7,9 +7,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from build_installer import BUILD, HERE, ROOT, find_makensis, run, stage_python
+from build_installer import BUILD, HERE, ROOT, find_makensis, run, stage_python, version
 
-VERSION = "2026.12.16.1"
+VERSION = version()
 SERIALLOOM = "SerialLoom_0.5.1_x64-setup.exe"
 GUIDE = "START HERE.txt"
 
