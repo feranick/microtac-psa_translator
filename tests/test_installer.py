@@ -109,6 +109,8 @@ def test_the_installer_s_files_are_there():
     assert "8943" in nsi and "psa_translator.winsetup install" in nsi and "psat-installing" in nsi
     # the session on the common desktop (every account sees it), removed by the uninstaller (labt 2026.12.15.4)
     assert 'CreateShortcut "$DESKTOP\\psat session.lnk"' in nsi and 'Delete "$DESKTOP\\psat session.lnk"' in nsi
+    # the view window beside the session (labt 2026.12.17.2): pythonw, like the session's
+    assert '"$SMPROGRAMS\\psat\\psat view.lnk" "$INSTDIR\\python\\pythonw.exe" "-m psa_translator.cli view"' in nsi
     init = nsi[nsi.index("Function .onInit"):]
     assert "SetShellVarContext all" in init[:init.index("FunctionEnd")]        # $DESKTOP: the common desktop
     end = (INSTALLER / "psat-end.ps1").read_text()

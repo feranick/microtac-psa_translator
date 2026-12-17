@@ -127,6 +127,18 @@ TEMPLATE: the kinds a person will ask for, their keys and units, which need the 
 The SOP is chosen in FLEX by a person (Remote Control has no command for it): psat reports which one each result
 used.
 
+**2026-12-17, plots (labt 2026.12.17.5).** `last_result`, `result` and `display_result` each write a plot page
+(`<study>/plot.html`, named in the result as `plot_file`; the chat fetches it with `get_file`): FLEX's 50 channels,
+`%Chan` and `% Pass` against `Size(um)`, every channel as exported, the export's Title, Db Rec#, IDs, acquisition
+time and sha256 under the plot (`psa_translator/plot.py`). The read always takes every channel for the page;
+`channels: true` still decides whether they are also in the answer. No y label: whether `%Chan` is by volume,
+number or area is the SOP's, and the export does not say. `psat view` (labt's view window) shows the newest FLEX
+export, chosen as `last_result` chooses it, read from the file only; a measurement appears once FLEX has exported it.
+**Open, for labt: a log size axis.** labt's plot page and view window draw linear axes only; FLEX's channels are
+geometric (0.289 to 1408 µm), so on a linear axis the 37 channels below 100 µm share the first sliver of the plot
+(the simulator's coffee export), and a sub-micron sample would not be readable. To ask labt for an `x_log`
+option on both; psat sets it once there.
+
 ## 3. Phases at the instrument
 
 **2026-12-16, phase 1 link check proposed.** The installed com0com driver reportedly fails to load with

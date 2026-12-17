@@ -39,6 +39,9 @@ NUMBERS = [(QUICK, "seconds"), (GO_AHEAD, "to_mm")]
 LIMIT = {"name": "move_max_mm", "value": 1, "within": {"kind": "move", "to_mm": 1},
          "beyond": {"kind": "move", "to_mm": 2}, "says": "1 mm"}
 
+# A study whose result names its plot page (plot_file): the newest FLEX export, its 50 channels on the page.
+PLOT = {"kind": "last_result"}
+
 # The simulator (instrument.Simulated).
 READING = ("position_mm", 0.25)         # a value status() and snapshot() report, as sim() sets it
 # sim() settings under which a STOP changes something the runner never set (ftirt: OMNIC's stop left its Collect

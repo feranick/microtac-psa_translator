@@ -264,6 +264,8 @@ Section "Start menu for every account" SecMenu
   Delete "$SMPROGRAMS\psat\psat bridge.lnk"           ; labt 2026.12.10.22's: the bridge is in the session now
   CreateShortcut "$SMPROGRAMS\psat\psat session.lnk" "$INSTDIR\python\pythonw.exe" "-m psa_translator.cli session" \
     "$INSTDIR\python\pythonw.exe" 0
+  CreateShortcut "$SMPROGRAMS\psat\psat view.lnk" "$INSTDIR\python\pythonw.exe" "-m psa_translator.cli view" \
+    "$INSTDIR\python\pythonw.exe" 0
   CreateShortcut "$SMPROGRAMS\psat\psat PowerShell.lnk" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" \
     '-NoExit -NoLogo -ExecutionPolicy Bypass -File "$INSTDIR\bin\psat-shell.ps1"' "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" 0
   CreateShortcut "$SMPROGRAMS\psat\psat guides.lnk" "$INSTDIR\docs"
@@ -344,7 +346,7 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "The psat commands, the session window with the bridge to FLEX, the facility's pairing and admin page (labt), the MCP server, a private Python with every package (mcp, labt, Tk), the guides and examples."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecPath} "psat and psat-mcp for every account, also over SSH (the Claude app's entry is then simply psat-mcp)."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMenu} "Every account: psat session, psat PowerShell, the guides, Connect from another computer. Administrators only: the admin page, Uninstall."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMenu} "Every account: psat session, psat view (the data, live), psat PowerShell, the guides, Connect from another computer. Administrators only: the admin page, Uninstall."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "psat session on the common desktop: every account that logs on to this PC sees it."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecLogin} "The session window (and its bridge) opens minimized at every log-in, in the desktop where FLEX runs. Off: open it from the Start menu, or with psat bridge start over SSH."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecFirewall} "A facility PC (psat admin init): the firewall lets users' chats reach psat session on TCP 8943 (domain and private networks). Off: no one else can pair."
