@@ -210,3 +210,37 @@ earlier NO and the time of each check. `current_sop` uses the open desktop choos
 simulator checks. Eight archived channel tables passed offline parsing without record IDs.
 Next compare a second identified result under the same display configuration (R2–R4),
 then check the installed workflows and fresh chat (C1–C5). Keep writes disabled.
+
+**2026-12-18, review of 2026.12.18.3** (the external audit pass, 8d3dc54). Its 139 tests pass on Linux, with the view
+window's under a virtual display.
+
+- `read_sops.ps1` now finds FLEX's top-level windows by FLEX's process ID, then searches inside each, not the whole
+  desktop. Sound: the SOP choosers' drop-down lists are top-level windows of the same process, so they are still
+  found. It is a commissioned path, though: **R6 and C4 must be run again at the PC with 2026.12.18.3 installed**
+  (docs/commissioning.md, 2026-12-18).
+- `build_installer.doc_links_to_repo` now sends every relative link to a file the setup does not ship (not only
+  `.md`) to GitHub at the version's tag, so README's and TESTING's links to `tools/`, `docs/*.json` and `tests/data/`
+  work in the installed HTML. That file is the template's: **labt should take the same change**; until it does, a
+  `copier update` may stop there, and psat keeps its own version.
+- Also done there: `TESTING.md` installed; `PSAT_EXPORT_DIR` and `PSAT_SOP_SNAPSHOT` in `psat settings`; the setup
+  checks pySerial; the endpoint's serial compared in any case; a non-object study lists this mode's kinds; the
+  heartbeat's placeholder text replaced; `psat view`'s cache keyed by the export's full path.
+
+Left open by that pass, with what I propose (none applied):
+
+1. **Stray `MTData_*.csv` against F2.** Today any `MTData_*.csv` that is not FLEX's name breaks `last_result` and
+   `psat view` until deleted. Ignoring such files outright would break F2 if FLEX ever renamed its exports (an older
+   export would be returned in place of the newer one). Middle way that keeps F2: ignore such a file only when it is
+   older than the newest export with FLEX's name; when it is newer, refuse and name it.
+2. **STOP during a display read.** STOP is now seen only between selectors (6 to 12 s on a silent port). Checking
+   it while FLEX's one-byte answer is awaited (in 0.2 s slices of the same 6 s) and between blocks of its data
+   sends nothing more, keeps the 0.6 s quiet interval and leaves a late answer for the next request to refuse, as
+   F1 requires. Needs F1's replay tests and one live STOP at the PC.
+3. **`facility._reach()` with `reachable: None`.** `ExportReader.status()` says `reachable: None` (it reads
+   configuration only), and `_reach()` takes anything not true as unreachable: on the instrument, every facility
+   session would be refused. To settle before phase 5 (the facility): for example, reachable unless `False`, and
+   not when the export folder is missing.
+4. `flex_link` imports pySerial at module level, so its pure helpers and their tests need pySerial (a declared
+   dependency): optional.
+5. Not a bug: `exports.timestamp()` and case. `NAME` ignores case and `strptime` matches its literal `MTData_` in
+   any case too (a lowercase `mtdata_...csv` parses; tested).

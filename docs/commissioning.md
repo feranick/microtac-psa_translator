@@ -173,3 +173,11 @@ The installed psat is still 2026.12.16.1. The staged wheel was extracted into a 
 directory for simulation. Test installed workflows and fresh chat separately. Only one
 timestamped MTData CSV was present. A second independently identified live comparison and
 a populated Size Percent example remain open.
+
+## 2026-12-18: changes after commissioning (2026.12.18.3)
+
+`read_sops.ps1` now searches FLEX's own top-level windows (by FLEX's process ID) and what is inside them, not the
+whole desktop. R6 and C4 above were observed with the earlier search, on 2026-12-16. Run R6 (saved SOP names, with
+CAFFE and COFFEE, and the current SOP with its modified flag) and C4 (from a fresh chat, chooser open, then closed,
+then the bridge offline) again with 2026.12.18.3 installed, and record them here. Nothing else in 2026.12.18.3
+changes how psat talks to FLEX.
