@@ -18,7 +18,7 @@ from __future__ import annotations
 import time
 
 NO_DATA = {"title": "no data yet", "series": [], "points": 0, "expected": None, "live": False}
-_LAST: dict = {}        # the newest export's (name, size, mtime) and what collect() drew from it
+_LAST: dict = {}        # the newest export's (path, size, mtime) and what collect() drew from it
 
 
 def collect() -> dict:
@@ -41,7 +41,7 @@ def collect() -> dict:
     except ValueError as ex:
         return {**NO_DATA, "note": str(ex)}
     st = newest.stat()
-    key = (newest.name, st.st_size, st.st_mtime_ns)
+    key = (str(newest), st.st_size, st.st_mtime_ns)
     if _LAST.get("key") != key:
         res = read_result(folder, newest.name, channels=True)
         _LAST.update(key=key, data={

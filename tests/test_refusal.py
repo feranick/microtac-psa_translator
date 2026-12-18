@@ -19,3 +19,5 @@ def test_unknown_kind_hides_sim_kinds_on_the_instrument(monkeypatch):
     assert "wait" not in err and "move" not in err
     (err,) = studies.check("w", {"kind": "wait", "seconds": 1}, LIMITS)
     assert "kind 'wait' is not one of" in err and ", wait" not in err
+    (err,) = studies.check("bad", "not-a-dict", LIMITS)
+    assert "wait" not in err and "move" not in err and "last_result" in err

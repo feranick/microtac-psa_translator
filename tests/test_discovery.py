@@ -129,3 +129,37 @@ def test_historical_channel_export():
         exports.parse_channel_table(data.rsplit(b"\r", 1)[0])
     with pytest.raises(ValueError):
         exports.parse(data)
+
+
+def test_audit_tier1_and_read_sops_hygiene(monkeypatch):
+    import importlib.util
+    from psa_translator import winsetup
+
+    ps1 = (Path(sops.__file__).with_name("read_sops.ps1")).read_text(encoding="utf-8")
+    assert "$root.FindAll([System.Windows.Automation.TreeScope]::Children, $filter)" in ps1
+    assert "$root.FindAll([System.Windows.Automation.TreeScope]::Descendants" not in ps1
+
+    st = config.settings()
+    assert st["PSAT_EXPORT_DIR"] == str(config.export_dir())
+    assert st["PSAT_SOP_SNAPSHOT"] == str(config.sop_snapshot())
+
+    assert "serial" in winsetup.MODULES
+
+    monkeypatch.setenv("PSAT_MODE", "instrument")
+    info = bridge.info()
+    assert "TEMPLATE" not in (info.get("why") or "")
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("build_installer", root / "installer" / "build_installer.py")
+    bi = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bi)
+    assert "TESTING.md" in bi.DOCS
+    sample = ('<a href="tools/read_sops.ps1">ps</a> <a href="docs/commands.json">j</a> '
+              '<a href="TESTING.html#setup">t</a> <a href="#local">a</a> '
+              '<a href="https://example.org/file.json">ext</a>')
+    rewritten = bi.doc_links_to_repo(sample, ver="2026.12.18.3")
+    assert "/blob/2026.12.18.3/tools/read_sops.ps1" in rewritten
+    assert "/blob/2026.12.18.3/docs/commands.json" in rewritten
+    assert 'href="TESTING.html#setup"' in rewritten
+    assert 'href="#local"' in rewritten
+    assert 'href="https://example.org/file.json"' in rewritten

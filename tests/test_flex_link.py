@@ -109,6 +109,13 @@ def test_table_capture_only_uses_the_verified_virtual_endpoint(link, capsys):
     assert [c.args[0] for c in client.write.call_args_list] == [b"1", b"7\x01", b"7\x02"]
 
 
+def test_table_capture_matches_serial_case_insensitively(link):
+    _, _, client = link
+    client.write.side_effect = len
+    client.read.side_effect = [b"K", b"K", b"\r\n1.5\r\n", b""]
+    assert flex_link.main(["tables", "COM6", "sl0000000006", "701"]) == 0
+
+
 @pytest.mark.parametrize("reply", [b"D", b"N", b"E", b"L", b"S", b"", b"K"])
 def test_no_followup_after_failure_or_empty_table(link, reply):
     _, _, client = link

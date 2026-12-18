@@ -110,11 +110,11 @@ def estimate_s(study: dict) -> float:
 
 def check(name: str, study, prof: dict) -> list[str]:
     """Every error in one study, each saying the fix."""
+    avail = [x for x in KINDS if config.simulated() or x not in SIM_ONLY]   # the simulator's kinds only in sim
     if not isinstance(study, dict):
-        return [f"{name}: a study is an object with a kind ({', '.join(KINDS)})"]
+        return [f"{name}: a study is an object with a kind ({', '.join(avail)})"]
     k = study.get("kind")
-    if k not in KINDS or (k in SIM_ONLY and not config.simulated()):
-        avail = [x for x in KINDS if config.simulated() or x not in SIM_ONLY]   # the simulator's kinds only in sim
+    if k not in avail:
         return [f"{name}: kind {k!r} is not one of {', '.join(avail)}. See study_format for supported studies"]
     lim = prof["limits"]
     errors = []

@@ -98,6 +98,7 @@ def bridge_dir() -> Path:
 
 def settings() -> dict:
     return {"PSAT_MODE": mode(), "PSAT_HOME": str(home()), "PSAT_OUT": str(out_dir()),
+            "PSAT_EXPORT_DIR": str(export_dir()), "PSAT_SOP_SNAPSHOT": str(sop_snapshot()),
             "PSAT_PROFILE": str(profile_path()),
             "PSAT_FACILITY": str(facility_dir()) if facility_dir() else None, "facility": facility_active(),
             "PSAT_BRIDGE_DIR": str(bridge_dir())}

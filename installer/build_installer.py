@@ -48,7 +48,7 @@ EXTRAS = "mcp"
 # dependencies that are Windows-only by their markers: pip evaluates markers for the computer it runs on, so a build
 # on macOS or Linux would leave them out
 WINDOWS_ONLY = ["pywin32>=306", "colorama"]               # the MCP SDK's and click's, on Windows
-DOCS = ["README.md", "INSTALL.md"]                          # TEMPLATE: TESTING.md when it exists
+DOCS = ["README.md", "INSTALL.md", "TESTING.md"]
 SLIM = ("numpy",)                                          # its test suite: never imported
 
 CSS = """body{font-family:Segoe UI,system-ui,sans-serif;max-width:1000px;margin:2em auto;padding:0 1em;line-height:1.5;
@@ -206,12 +206,18 @@ REPO = "https://github.com/feranick/microtac-psa_translator"
 
 
 def doc_links_to_repo(body: str, ver: str | None = None) -> str:
-    """A link to a repository file the installer does not ship (planning.md, CHANGELOG.md, GUIDE.md) goes to
-    that file at this version's tag on GitHub, not to a file missing from the install."""
+    """A link to a repository file the installer does not ship (planning.md, docs/commands.json,
+    tools/read_sops.ps1...) goes to that file at this version's tag on GitHub, not to a file missing from the
+    install."""
     ver = ver or version()
-    return re.sub(r'href="([A-Za-z0-9_./-]+\.md)(#[^"]*)?"',
-                  lambda m: m.group(0) if "://" in m.group(1) or m.group(1).startswith("/") else
-                  f'href="{REPO}/blob/{ver}/{m.group(1)}{m.group(2) or ""}"', body)
+
+    def rewrite(m):
+        target, frag = m.group(1), m.group(2) or ""
+        if "://" in target or target.startswith("/") or target.endswith(".html"):
+            return m.group(0)
+        return f'href="{REPO}/blob/{ver}/{target}{frag}"'
+
+    return re.sub(r'href="([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)(#[^"]*)?"', rewrite, body)
 
 
 def render_docs(dest: Path) -> None:

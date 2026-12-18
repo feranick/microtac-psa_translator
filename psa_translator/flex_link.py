@@ -118,7 +118,7 @@ def check(args, *, stopped=None, validate=None):
         matches = [p for p in ports if p.device == name]
         if len(matches) != 1 or not eligible(matches[0]):
             raise ValueError(f"{name} is reserved, missing or not identifiable as SerialLoom. Check ports.")
-        if args.action == "tables" and matches[0].serial_number != args.serial:
+        if args.action == "tables" and (matches[0].serial_number or "").upper() != str(args.serial or "").upper():
             raise ValueError("SerialLoom endpoint identity mismatch")
 
     with open_port(args.psat) as client:

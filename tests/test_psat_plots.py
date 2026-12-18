@@ -60,3 +60,27 @@ def test_view_window_without_exports_says_so(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "export_dir", lambda: Path(tmp_path))
     d = viewer.collect()
     assert V.problems(d) == [] and d["series"] == [] and "No MTData CSV" in d["note"]
+
+
+def test_view_window_cache_distinguishes_export_folders(monkeypatch, tmp_path):
+    import os
+    from psa_translator import exports
+    monkeypatch.setattr(exports.time, "sleep", lambda _: None)
+    src = config.export_dir() / "MTData_16_12_2026_12_41_15.csv"
+    raw = src.read_bytes()
+    d1, d2 = tmp_path / "dir1", tmp_path / "dir2"
+    d1.mkdir()
+    d2.mkdir()
+    f1 = d1 / src.name
+    f2 = d2 / src.name
+    f1.write_bytes(raw)
+    f2.write_bytes(raw.replace(b"Example  ground  coffee", b"Another  ground  coffee"))
+    assert f1.read_bytes() != f2.read_bytes()
+    st = f1.stat()
+    os.utime(f2, ns=(st.st_atime_ns, st.st_mtime_ns))
+    assert f1.stat().st_size == f2.stat().st_size
+    monkeypatch.setattr(config, "export_dir", lambda: d1)
+    first = viewer.collect()
+    monkeypatch.setattr(config, "export_dir", lambda: d2)
+    second = viewer.collect()
+    assert "Example ground coffee" in first["title"] and "Another ground coffee" in second["title"]
