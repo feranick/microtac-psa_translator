@@ -143,7 +143,7 @@ def test_table_capture_stops_on_pending_traffic(link):
 
 
 def test_wire_bytes_match_sync_capture():
-    captures = json.loads((probe.parent / "sim/sync_display.json").read_text())
+    captures = json.loads((probe.parent / "sim/sync_display.json").read_text(encoding="utf-8"))
     assert flex_link.TABLES == {c["command"]: bytes.fromhex(c["tx_hex"]) for c in captures if c["command"] != "1"}
 
 
@@ -168,7 +168,7 @@ def test_complete_display_workflow_on_recorded_frames(link):
     _, _, client = link
     profile.set_value("display", {"port": "COM6", "serial": "SL0000000006"})
     client.write.side_effect = len
-    recorded = json.loads((probe.parent / "sim/sync_display.json").read_text())
+    recorded = json.loads((probe.parent / "sim/sync_display.json").read_text(encoding="utf-8"))
     frames = [b"K"]
     for r in recorded:
         if "payload" in r:
@@ -199,7 +199,7 @@ def test_guided_mode_requires_separate_ping_and_logs_results(link, monkeypatch, 
     monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
     assert flex_link.main(["guided"]) == 0
     report, = (tmp_path / "PSA FLEX Link").glob("*.jsonl")
-    records = [json.loads(line) for line in report.read_text().splitlines()]
+    records = [json.loads(line) for line in report.read_text(encoding="utf-8").splitlines()]
     assert [r["action"] for r in records] == ["ports", "pair"] + (["ping"] if answer else [])
     assert client.write.call_count == (2 if answer else 1)
     assert all(r["ok"] for r in records)

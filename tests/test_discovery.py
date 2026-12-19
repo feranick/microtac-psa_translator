@@ -8,7 +8,7 @@ from psa_translator import api, bridge, config, display, exports, instrument, pr
 
 
 def captures():
-    return json.loads((Path(display.__file__).parent / "sim/sync_display.json").read_text())
+    return json.loads((Path(display.__file__).parent / "sim/sync_display.json").read_text(encoding="utf-8"))
 
 
 def test_readback_matches_coffee():
@@ -64,20 +64,20 @@ def test_list_sops_workflow(tmp_path, monkeypatch):
 
 def test_stale_or_ambiguous_chooser_is_rejected(tmp_path):
     snapshot = tmp_path / "capture.json"
-    pairs = json.loads(config.sop_snapshot().read_text())
+    pairs = json.loads(config.sop_snapshot().read_text(encoding="utf-8"))
     for malformed in ([], [{"count": 0, "items": []}], pairs[:1], [pairs[1], pairs[1]],
                       [dict(pairs[0], count=1), pairs[1]]):
-        snapshot.write_text(json.dumps(malformed))
+        snapshot.write_text(json.dumps(malformed), encoding="utf-8")
         with pytest.raises(ValueError):
             sops.list_sops(snapshot)
     pairs[0]["items"][0]["text"] = "COFFEE"
-    snapshot.write_text(json.dumps(pairs))
+    snapshot.write_text(json.dumps(pairs), encoding="utf-8")
     with pytest.raises(ValueError, match="ambiguous"):
         sops.list_sops(snapshot)
 
 
 def test_current_sop_is_read_from_both_fields():
-    lists = json.loads(config.sop_snapshot().read_text())
+    lists = json.loads(config.sop_snapshot().read_text(encoding="utf-8"))
     data = {"base_sop": "CAFFE", "user_modified": True, "observed_at": "2026-12-16T13:11:19-05:00",
             "lists": lists}
     assert sops.current(data)["user_modified"] is True
