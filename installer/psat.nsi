@@ -4,7 +4,7 @@
 ; docs\, examples\. Per machine, as dsxt's (its model): an administrator installs it in C:\Program Files\psat for
 ; every account; psat and psat-mcp on the machine's PATH (every account, SSH logins); the Start menu for every
 ; account (psat session: the session window, which runs the bridge, shows the request and STOP, and on a
-; facility PC pairs users' chats; psat PowerShell, the guides; the admin page and Uninstall for administrators
+; facility PC pairs users' chats; psat PowerShell, the guides; the admin page, their guide and Uninstall for administrators
 ; only); optionally the session at log-in. Each account keeps its own profile and results (~\psat, ~\psat_runs). Python does the rest
 ; (psa_translator.winsetup): checks, the instrument's own (TEMPLATE: winsetup.instrument_checks), precompiling, PATH,
 ; connect.txt. The facility session's port (8943, TCP) is opened in the firewall for users' chats (an optional
@@ -272,6 +272,8 @@ Section "Start menu for every account" SecMenu
   CreateShortcut "$SMPROGRAMS\psat\Connect from another computer (SSH).lnk" "$INSTDIR\connect.txt"
   CreateShortcut "$SMPROGRAMS\psat\psat admin page.lnk" "$INSTDIR\bin\psat.cmd" "admin" "$INSTDIR\python\python.exe" 0
   !insertmacro AdminsOnly "$SMPROGRAMS\psat\psat admin page.lnk"
+  CreateShortcut "$SMPROGRAMS\psat\psat guide for administrators.lnk" "$INSTDIR\docs\ADMIN_GUIDE.html"
+  !insertmacro AdminsOnly "$SMPROGRAMS\psat\psat guide for administrators.lnk"
   CreateShortcut "$SMPROGRAMS\psat\Uninstall psat.lnk" "$INSTDIR\uninstall.exe"
   !insertmacro AdminsOnly "$SMPROGRAMS\psat\Uninstall psat.lnk"
 SectionEnd
@@ -356,7 +358,7 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "The psat commands, the session window with the bridge to FLEX, the facility's pairing and admin page (labt), the MCP server, a private Python with every package (mcp, labt, Tk), the guides and examples."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecPath} "psat and psat-mcp for every account, also over SSH (the Claude app's entry is then simply psat-mcp)."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMenu} "Every account: psat session, psat view (the data, live), psat PowerShell, the guides, Connect from another computer. Administrators only: the admin page, Uninstall."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMenu} "Every account: psat session, psat view (the data, live), psat PowerShell, the guides, Connect from another computer. Administrators only: the admin page, their guide, Uninstall."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "psat session on the common desktop: every account that logs on to this PC sees it."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecLogin} "The session window (and its bridge) opens minimized at every log-in, in the desktop where FLEX runs. Off: open it from the Start menu, or with psat bridge start over SSH."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecFirewall} "A facility PC (psat admin init): the firewall lets users' chats reach psat session on TCP 8943 (every network: domain, private and public; this setup's Python only). Off: no one else can pair."
