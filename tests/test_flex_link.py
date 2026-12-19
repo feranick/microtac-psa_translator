@@ -188,6 +188,89 @@ def test_stop_before_next_table(link):
     client.write.assert_called_once_with(b"1")
 
 
+def test_stop_while_waiting_for_reply_polls_in_slices_and_leaves_late_byte(link):
+    _, _, client = link
+    client.write.side_effect = len
+    timeouts = []
+
+    def slow_read(n):
+        timeouts.append(client.timeout)
+        return b""
+
+    client.read.side_effect = slow_read
+    checks = iter([False, False, False, True])
+    result = flex_link.capture_tables(client, ["701"], stopped=lambda: next(checks))
+    assert not result["ok"] and "Cancelled" in result["detail"]
+    assert client.write.call_count == 1
+    assert timeouts and all(0 < t <= flex_link.STOP_POLL_S for t in timeouts)
+    assert result["captures"] == [{"command": "1", "tx_hex": "31"}]
+    # A late reply byte from FLEX remains unread and is refused by the next request (F1).
+    client.in_waiting = 1
+    next_run = flex_link.capture_tables(client, ["701"])
+    assert not next_run["ok"] and "Pending traffic" in next_run["detail"]
+    assert client.write.call_count == 1
+
+
+def test_reply_timeout_with_stopped_hook_still_expires(link, monkeypatch):
+    _, _, client = link
+    client.write.side_effect = len
+    client.read.return_value = b""
+    now = [0.0]
+
+    def fake_monotonic():
+        now[0] += 2.5
+        return now[0]
+
+    monkeypatch.setattr(flex_link.time, "monotonic", fake_monotonic)
+    result = flex_link.capture_tables(client, ["701"], stopped=lambda: False)
+    assert not result["ok"] and "No reply within 6 seconds" in result["detail"]
+    assert client.write.call_count == 1
+
+
+def test_stop_mid_payload_preserves_partial_bytes_and_keeps_quiet_timeout(link):
+    _, _, client = link
+    client.write.side_effect = len
+    payload_timeouts = []
+    chunks = iter([b"K", b"K", b"\r\n1.5", b"\r\n", b""])
+    stop_now = [False]
+
+    def scripted_read(n):
+        chunk = next(chunks)
+        if chunk == b"\r\n1.5":
+            payload_timeouts.append(client.timeout)
+            stop_now[0] = True
+        return chunk
+
+    client.read.side_effect = scripted_read
+    result = flex_link.capture_tables(client, ["701", "702"], stopped=lambda: stop_now[0])
+    assert not result["ok"] and "Cancelled" in result["detail"]
+    assert payload_timeouts == [flex_link.QUIET_TIMEOUT_S]
+    assert result["captures"][-1]["payload"] == "\r\n1.5"
+    assert [c.args[0] for c in client.write.call_args_list] == [b"1", b"7\x01"]
+
+
+def test_stop_after_quiet_interval_skips_validation_and_next_selector(link):
+    _, _, client = link
+    client.write.side_effect = len
+    stop_now = [False]
+    chunks = iter([b"K", b"K", b"\r\n1.5\r\n", b""])
+
+    def scripted_read(n):
+        chunk = next(chunks)
+        if chunk == b"":
+            stop_now[0] = True
+        return chunk
+
+    client.read.side_effect = scripted_read
+    validated = []
+    result = flex_link.capture_tables(client, ["701", "702"], stopped=lambda: stop_now[0],
+                                      validate=validated.append)
+    assert not result["ok"] and "Cancelled" in result["detail"]
+    assert result["captures"][-1]["payload"] == "\r\n1.5\r\n"
+    assert validated == []
+    assert [c.args[0] for c in client.write.call_args_list] == [b"1", b"7\x01"]
+
+
 @pytest.mark.parametrize("answer", ["", "PING"])
 def test_guided_mode_requires_separate_ping_and_logs_results(link, monkeypatch, tmp_path, answer):
     _, peer, client = link

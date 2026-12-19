@@ -163,3 +163,25 @@ def test_audit_tier1_and_read_sops_hygiene(monkeypatch):
     assert 'href="TESTING.html#setup"' in rewritten
     assert 'href="#local"' in rewritten
     assert 'href="https://example.org/file.json"' in rewritten
+
+
+def test_facility_reach_handles_config_only_status(monkeypatch, tmp_path):
+    from psa_translator import facility
+
+    assert facility._reach()["ok"] is True
+
+    monkeypatch.setenv("PSAT_MODE", "instrument")
+    monkeypatch.setenv("PSAT_EXPORT_DIR", str(tmp_path))
+    assert facility._reach()["ok"] is True
+
+    monkeypatch.setenv("PSAT_EXPORT_DIR", str(tmp_path / "missing"))
+    missing = facility._reach()
+    assert missing["ok"] is False and "PSAT_EXPORT_DIR" in missing["error"]
+
+    class Offline:
+        def status(self):
+            return {"reachable": False, "why": "FLEX offline"}
+
+    monkeypatch.setattr(instrument, "connect", lambda: Offline())
+    offline = facility._reach()
+    assert offline["ok"] is False and offline["error"] == "FLEX offline"
