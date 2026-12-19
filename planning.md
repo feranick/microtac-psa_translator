@@ -244,3 +244,23 @@ Left open by that pass, with what I propose (none applied):
    dependency): optional.
 5. Not a bug: `exports.timestamp()` and case. `NAME` ignores case and `strptime` matches its literal `MTData_` in
    any case too (a lowercase `mtdata_...csv` parses; tested).
+
+**2026-12-19, a third-party audit, 2026.12.19.3** (b607d85). It settles items 1 to 3 above; reviewed and checked
+again here, separately from its own tests (147 pass with labt 2026.12.19.2 and mcp 2.4.0, also with every
+default-encoding warning made an error; the view window's under a virtual display):
+
+1. **Stray exports, F2 kept.** An `MTData_*.csv` that is not FLEX's name, or not a real date, is ignored when it is
+   older than the newest export with FLEX's name, and refused, by name, when it is as new or newer or when there is
+   no such export. Checked: `MTData_notes.csv` one second older is passed over; one second newer is refused and
+   named; `result` with an explicit file name still reads.
+2. **STOP during a display read.** FLEX's one-byte answer is awaited in 0.2 s slices of the same 6 s, its data
+   read between STOP checks, the 0.6 s quiet interval unchanged; a stop sends nothing more and keeps what had
+   arrived in `captures`. Checked: on a silent port, STOP after 0.5 s ended the read at 0.50 s with one byte sent.
+3. **`facility._reach()`.** `reachable: None` (configuration only) is reachable when the export folder is there;
+   `False`, or the folder missing, is refused with its reason. Checked on the instrument's configuration: folder
+   there, reachable; folder missing, "FLEX export directory unavailable".
+
+Still open: item 4 (`flex_link` imports pySerial at module level; optional). At the PSA PC: R6 and C4 again
+(`read_sops.ps1`, 2026.12.18.3); one live STOP during `display_result` (2026.12.19.3, F1 on the real SerialLoom
+link); R2 to R4 on a second identified result; C1 to C6 from a fresh chat; then phase 5, the facility, now that a
+facility session can reach the instrument.
