@@ -1,5 +1,5 @@
 """psat: lets LLM-based tools run the PSA (Microtrac PSA), on labt (lab_translator)."""
-__version__ = "2026.12.18.4"           # YYYY.MM.DD.N; the tag the same
+__version__ = "2026.12.18.5"           # YYYY.MM.DD.N; the tag the same
 
 
 def _installing() -> bool:
