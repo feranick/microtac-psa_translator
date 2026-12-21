@@ -4,9 +4,13 @@
 
 **December 21, 2026.** SSH and interactive RDP worked. Windows has psat
 2026.12.19.5. The archive features in this checkout have not been deployed. [P2 passed](docs/commissioning.md#december-21-reconnection)
-after starting the saved pair. Recheck the link after each sign-in.
+after starting the saved pair. Remote Control was disabled and FLEX closed normally at wrap-up.
+At next sign-in verify SerialLoom's PSA-FLEX-pilot COM4/COM5 pair is running
+(autostart off), repeat P2 with FLEX closed, then open FLEX and verify
+Remote Control before R0. Recheck the last test identifiers EMPTY FEEDER TEST /
+NO SAMPLE / Commission 02 before reuse.
 
-[Desktop U1–U3](docs/flex-controls.md) passed on the dry display. Remote Control was restored and pinged. The [W2/W1 pilots](docs/commissioning.md#december-21-conversational-setup) then loaded COFFEE and verified only three identifier changes. Recheck the active method and empty background readiness before A1.
+[Desktop U1–U3](docs/flex-controls.md) passed on the dry display. Remote Control was restored and pinged. The [W2/W1 pilots](docs/commissioning.md#december-21-conversational-setup) then loaded COFFEE and verified only three identifier changes. A1 and A2 were exercised. Check the current identifiers before any new run.
 
 [Direct MDB retrieval and CSV matching](docs/mdb.md) work offline on local copies. The 70-entry mapping still needs paired reports.
 
@@ -15,21 +19,14 @@ measurement other than coffee record 27. No acquisition, SOP change, serial traf
 or instrument operation is needed for R8–R9. See [archive findings](docs/commissioning.md#archive-audit).
 The eight channel-only CSVs are separate from the MDBs and lack record IDs.
 
-**Later display validation.** R2–R4 still need a second identified measurement.
-A recalled record may look identical in FLEX. Verify what the display reader actually
-returns before counting it as evidence. Keep hardware actions and writes out of remote testing.
+**December 21 follow-up.** [Record 28 and empty tests](docs/commissioning.md#december-21-second-display-comparison-and-empty-feeder)
+verified the second serial comparison. Exclude empty record 29. Commission 02
+failed and left no new result. Investigate SH0408.S3E and exercise failure
+handling offline before further acquisition.
 
-1. Reproduce the [coffee comparison](#setup-and-reads) offline. Review the
-   [commissioning log](docs/commissioning.md) and [pilot observations](tests/data/commissioning-2026-12-16.json).
-   At last readback FLEX showed CAFFE with User Modified YES. Check again before relying
-   on settings. The flag changed since loading and the reason is unknown.
-2. Ask the operator to identify an already completed result other than 27 with its matching
-   MTData CSV. Check the displayed record and time independently. If unavailable, leave
-   R2–R4 open. Do not switch records or start a measurement automatically.
-3. With the same display layout and R0 prerequisites confirmed, use the checkout probe
-   on the verified virtual endpoint. Capture 701–708, check the record again afterward,
-   then run the offline comparison below. Check loading factor against the report and
-   inspect 706 against populated Size Percent cells if available. Log any gaps.
+1. Replay records 27 and 28 with tests/test_discovery.py.
+2. Check 706 on a saved record with populated Size Percent cells.
+3. Verify whether a recalled record supplies display data or leaves stale values.
 4. After an authorized installation and profile review, run C1–C7 in a fresh chat. C6 checks plot retrieval. Defer C5 until serial reads are in scope.
    Check C4 with Measurement SOP open and C5 separately with dialogs closed.
    Keep writes disabled. A future supervised A2 must observe the same open port through

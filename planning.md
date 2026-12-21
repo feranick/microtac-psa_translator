@@ -313,3 +313,12 @@ Remaining work includes general grid readback and database recall controls.
 
 **2026-12-21, W2/W1.** [Live COFFEE selection and ID readback](docs/commissioning.md#december-21-conversational-setup)
 passed through commissioning pilots. Recheck live state before supervised A1.
+
+## December 21 commissioning handoff
+
+[Live evidence and shutdown](docs/commissioning.md#december-21-shutdown).
+Record 28 completes the second display comparison. Record 29 is an empty
+test. Prioritize replay of the Commission 02 modal error and E response,
+reject stale CSV/MDB results, and investigate SH0408.S3E before another run.
+Continue saved-result recall and seek populated 706 fields. Desktop pilots
+still need integration into the installed MCP workflow.

@@ -25,3 +25,4 @@
 | Unreleased | Added FLEX desktop commissioning inventory, guarded navigation, Measurement SOP readback and Remote Control state tests. See U1–U3 in TESTING.md. No installed workflow changes. |
 | Unreleased | Cataloged the Sync dry SOP Options pages and added commissioning survey, Cancel and offline CAFFE comparison tools. |
 | Unreleased | Added exact COFFEE selection and identifier commissioning pilots, comparison of two saved SOPs and support for a hidden index on the absorbing dry layout. |
+| Unreleased | Added record 28 replay and documented successful and failed dry runs, empty record 29 and verified FLEX shutdown. |

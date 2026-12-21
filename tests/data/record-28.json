@@ -1,0 +1,69 @@
+{
+  "record": 28,
+  "loading_factor_mdb": 0.15458538516965664,
+  "captures": [
+    {
+      "command": "1",
+      "tx_hex": "31",
+      "reply": "K",
+      "elapsed_s": 2.001
+    },
+    {
+      "command": "701",
+      "tx_hex": "37 01",
+      "reply": "K",
+      "elapsed_s": 2.002,
+      "payload": "\r\n0.1546\r\n"
+    },
+    {
+      "command": "702",
+      "tx_hex": "37 02",
+      "reply": "K",
+      "elapsed_s": 2.002,
+      "payload": "\r\n406.6\r\n"
+    },
+    {
+      "command": "703",
+      "tx_hex": "37 03",
+      "reply": "K",
+      "elapsed_s": 2.001,
+      "payload": "\r\n228.0\r\n"
+    },
+    {
+      "command": "704",
+      "tx_hex": "37 04",
+      "reply": "K",
+      "elapsed_s": 2.002,
+      "payload": "\r\n67.87\r\n"
+    },
+    {
+      "command": "705",
+      "tx_hex": "37 05",
+      "reply": "K",
+      "elapsed_s": 2.002,
+      "payload": "\r\n10.00\r\n96.88\r\n20.00\r\n169.7\r\n30.00\r\n242.7\r\n40.00\r\n307.1\r\n50.00\r\n373.6\r\n60.00\r\n445.7\r\n70.00\r\n524.5\r\n80.00\r\n616.4\r\n90.00\r\n746.9\r\n95.00\r\n857.2\r\n"
+    },
+    {
+      "command": "706",
+      "tx_hex": "37 06",
+      "reply": "K",
+      "elapsed_s": 2.002,
+      "payload": "\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n"
+    },
+    {
+      "command": "707",
+      "tx_hex": "37 07",
+      "reply": "K",
+      "elapsed_s": 2.001,
+      "payload": "\r\n373.6\r\n100\r\n524.1\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n"
+    },
+    {
+      "command": "708",
+      "tx_hex": "37 08",
+      "reply": "K",
+      "elapsed_s": 2.001,
+      "payload": "\r\n1408\r\n0.69\r\n100\r\n1184\r\n1.24\r\n99.31\r\n995.6\r\n3.85\r\n98.07\r\n837.2\r\n7.03\r\n94.22\r\n704\r\n9.7\r\n87.19\r\n592\r\n10.81\r\n77.49\r\n497.8\r\n10.38\r\n66.68\r\n418.6\r\n9.48\r\n56.3\r\n352\r\n8.56\r\n46.82\r\n296\r\n7.34\r\n38.26\r\n248.9\r\n5.78\r\n30.92\r\n209.3\r\n4.36\r\n25.14\r\n176\r\n3.44\r\n20.78\r\n148\r\n3.05\r\n17.34\r\n124.5\r\n2.97\r\n14.29\r\n104.7\r\n2.93\r\n11.32\r\n88\r\n2.68\r\n8.39\r\n74\r\n2.15\r\n5.71\r\n62.23\r\n1.53\r\n3.56\r\n52.33\r\n1\r\n2.03\r\n44\r\n0.63\r\n1.03\r\n37\r\n0.4\r\n0.4\r\n31.11\r\n0\r\n0\r\n26.16\r\n0\r\n0\r\n22\r\n0\r\n0\r\n18.5\r\n0\r\n0\r\n15.56\r\n0\r\n0\r\n13.08\r\n0\r\n0\r\n11\r\n0\r\n0\r\n9.25\r\n0\r\n0\r\n7.78\r\n0\r\n0\r\n6.54\r\n0\r\n0\r\n5.5\r\n0\r\n0\r\n4.62\r\n0\r\n0\r\n3.89\r\n0\r\n0\r\n3.27\r\n0\r\n0\r\n2.75\r\n0\r\n0\r\n2.312\r\n0\r\n0\r\n1.945\r\n0\r\n0\r\n1.635\r\n0\r\n0\r\n1.375\r\n0\r\n0\r\n1.156\r\n0\r\n0\r\n0.972\r\n0\r\n0\r\n0.818\r\n0\r\n0\r\n0.688\r\n0\r\n0\r\n0.578\r\n0\r\n0\r\n0.486\r\n0\r\n0\r\n0.409\r\n0\r\n0\r\n0.344\r\n0\r\n0\r\n0.289\r\n0\r\n0\r\n"
+    }
+  ],
+  "csv": ",,\n Title:   , Example  coffee ,\n ID  1:   , Example ,\n ID  2:   , Example  01 ,\n Date:   ,12/21/2026,\n Time:   , 12:20  PM ,\n Db  Rec#:   ,28,\n DB  Name:   ,,\n Summary  Data ,,\n,MV(um):,406.6\n,MN(um):,67.87\n,MA(um):,228.0\n,CS:,2.63e-2\n,SD:,262.1\n,,\n,Mz:,390.8\n,si:,250.3\n,Ski:,0.1637\n,Kg:,0.897\n User  Defined  Calculations ,,\n,Name,Value\n Formula  1:   ,,\n Formula  2:   ,,\n Formula  3:   ,,\nPercentiles,,\n,%Tile,Size(um)\n,10,96.88\n,20,169.7\n,30,242.7\n,40,307.1\n,50,373.6\n,60,445.7\n,70,524.5\n,80,616.4\n,90,746.9\n,95,857.2\n Size  Percent ,,\n,Size(um),%Tile\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\nPeaks,,\nDia(um), Volume  % ,Width\n373.6,100,524.1\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\n,,\nSize(um),%Chan, %  Pass \n1408,0.69,100\n1184,1.24,99.31\n995.6,3.85,98.07\n837.2,7.03,94.22\n704,9.7,87.19\n592,10.81,77.49\n497.8,10.38,66.68\n418.6,9.48,56.3\n352,8.56,46.82\n296,7.34,38.26\n248.9,5.78,30.92\n209.3,4.36,25.14\n176,3.44,20.78\n148,3.05,17.34\n124.5,2.97,14.29\n104.7,2.93,11.32\n88,2.68,8.39\n74,2.15,5.71\n62.23,1.53,3.56\n52.33,1,2.03\n44,0.63,1.03\n37,0.4,0.4\n31.11,0,0\n26.16,0,0\n22,0,0\n18.5,0,0\n15.56,0,0\n13.08,0,0\n11,0,0\n9.25,0,0\n7.78,0,0\n6.54,0,0\n5.5,0,0\n4.62,0,0\n3.89,0,0\n3.27,0,0\n2.75,0,0\n2.312,0,0\n1.945,0,0\n1.635,0,0\n1.375,0,0\n1.156,0,0\n0.972,0,0\n0.818,0,0\n0.688,0,0\n0.578,0,0\n0.486,0,0\n0.409,0,0\n0.344,0,0\n0.289,0,0\n"
+}

@@ -116,7 +116,7 @@
     {"bytes":"8","argument":"ASCII text, limit unverified","name":"set_id_1","test":"W1","status":"observed","expected":"K","observed":{"reply":"K","seconds":2.001}},
     {"bytes":"9","argument":"ASCII text, limit unverified","name":"set_id_2","test":"W1","status":"observed","expected":"K","observed":{"reply":"K","seconds":1.999}},
     {"bytes":"3","argument":"","name":"set_zero","test":"A1","status":"observed","expected":"K or N","observed":{"reply":"K","seconds":39.023}},
-    {"bytes":"4","argument":"","name":"run","test":"A2","status":"observed","expected":"K","observed":{"reply":"S","seconds":43.436}},
+    {"bytes":"4","argument":"","name":"run","test":"A2","status":"observed","expected":"S intermediate, then s with independent result verification or E on observed failure","observed":{"reply":"S","seconds":43.436}},
     {"bytes":":","argument":"","name":"sample_loading","test":"A3","status":"untested","expected":"K","observed":null},
     {"bytes":"2;","argument":"","name":"fill","test":"A4","status":"blocked","expected":"K","observed":null},
     {"bytes":"2<","argument":"","name":"drain","test":"A4","status":"blocked","expected":"K","observed":null},

@@ -49,7 +49,7 @@ the instrument back from that person, so it is a go-ahead question of its own.
 | `8` + text | sets **Sample ID 1** | `K` |
 | `9` + text | sets **Sample ID 2** | `K` |
 | `3` | **Set Zero** (background) | `K`; `N` if the background is high |
-| `4` | **Run**: a measurement with the current measurement SOP (with its auto-sequence and sample-loading checks if the SOP has them) | Expected `K` from initial analysis. Live Sync/FLEX 12.2 returned `S` while still running |
+| `4` | **Run**: a measurement with the current measurement SOP (with its auto-sequence and sample-loading checks if the SOP has them) | Observed `S` during collection, then `s` after export or `E` after a calculation error. Verify independently |
 | `:` | **Sample Loading** | `K` |
 | `2` + c | the Sample Delivery Controller: `;` Fill, `<` Drain, `=` Dilute, `>` Rinse, `?` Ultrasonic, `@` Flow on, `A` Flow off | `K` |
 | `5` | background check (Nanotrac benches only) | `K` |
@@ -110,3 +110,14 @@ instrument ports: the initial service archive used COM1 for the analyzer and COM
 the live PSA PC identifies a Microtrac Sync analyzer on COM3 (2026-12-16).
 The [SerialLoom pilot](serialloom.md) checks a virtual pair
 with Secure Boot enabled, then asks FLEX for a single acknowledgement from the desktop and over SSH.
+
+### December 21 Run observation
+
+The [A2 trace](commissioning.md#december-21-supervised-coffee-measurement)
+showed S then lowercase s on one open port, with the export between them.
+Preserve case. Check matching record and completed UI independently.
+
+Both empty runs also returned S during collection. One then returned s after
+a saved export and the other E after a modal error was acknowledged. Monitor
+the desktop for blocking dialogs. Do not automatically dismiss them or
+treat an older export as evidence of success.

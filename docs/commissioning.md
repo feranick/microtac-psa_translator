@@ -361,3 +361,72 @@ and link pilots, no installed student workflow. See the [coffee comparison](sop-
 - W15 at 12:01:21 EST returned to the enabled main screen with Remote
   Control active and No Setzero. Background readiness requires a fresh
   operator confirmation before A1.
+
+## December 21 supervised COFFEE measurement
+
+A1 Set Zero returned K at 39.848 s. FLEX showed the 12:13 PM background.
+The interruption preceded the Run command. A2resume confirmed the same
+display. One authorized Run was sent at 12:18:42.718 EST. Evidence on the
+PC in psa-commissioning includes A1zero.json, A2run.jsonl, A2progress.json
+and A2finished.json. The same COM5 handle stayed open throughout.
+
+| Seconds from Run | Observation |
+|---|---|
+| 43.521 | Uppercase S (53 hex) |
+| 87.518 | New CSV initially empty |
+| 87.673 | 1,339 bytes |
+| 91.716 | Lowercase s (73 hex) |
+| 106.734 | End observation. No K or additional bytes after Run. |
+
+Progress window cleared. Raw byte substring match failed on doubled CSV
+spaces. The standard parser normalized all three identifiers correctly.
+MTData_21_12_2026_12_20_10.csv matched only run_data_id 28 in the copied
+MDB across 50 channels. Record 28, acquisition 12:20:07.791, run 1 of 1,
+COFFEE, Replicate 01, volume D10/50/90 96.88/373.6/746.9 microns.
+The background display advanced to 12:19. Do not infer a universal
+completion opcode from one trace or retry a run on S.
+
+## December 21 second display comparison and empty feeder
+
+R1–R4. Before and after captures R28before and R28after showed the same
+12:20 acquisition, title and two IDs. R28tables.json on the PC recorded K
+for the ping and each selector 701–708. All three means, ten percentiles,
+the single peak and all 50 rows agreed with record 28's CSV. The serial
+loading factor 0.1546 matches the MDB value 0.15458538516965664 rounded to
+four places. The ten zero pairs in 706 correspond to blank export slots.
+Still need a populated example. The redacted replay is tests/data/record-28.json.
+Identity depends on external evidence because the serial data has no ID.
+
+Two supervised empty-feeder A2 tests followed with COFFEE, EMPTY FEEDER TEST,
+NO SAMPLE and Commission 01/02. Both had one Run command after acknowledgments
+for ping and identifiers. Times below are seconds from sending Run. Logs and
+desktop captures are under psa-commissioning on the PC.
+
+| Evidence | S | Subsequent evidence | Last byte |
+|---|---:|---|---|
+| A2run, actual coffee | 43.521 | CSV filled 87.673, record 28 | s 91.716 |
+| Empty01 | 43.496 | CSV 85.615, record 29 | s 87.837 |
+| Empty02 | 43.368 | Calculation error logged 84.921, no new export or database change | E 181.893 |
+
+Empty01progress and Empty02progress showed ongoing collection after S.
+Record 29 is a workflow blank even though FLEX calculated a distribution.
+Loading factor was 0.00007143390287693425. Exclude it from coffee analysis.
+Empty02status and Empty02error showed a modal Volume Calculation Error.
+Flex-20261221.log at 12:35:32.919 reports S3000CalcMain.CalculateStandardVolume
+could not find SH0408.S3E. The file was absent under C:\Microtrac.
+The installed FLEX folder held L0330.S3E, S0330.S3E and S20440.S3E.
+Cause of the file selection remains unknown. No file substitution attempted.
+After operator-authorized testing, the pilot acknowledged only that dialog's
+sole OK button once. E arrived immediately afterward. Error timing includes
+the modal wait. Empty02after showed the enabled main window and Remote
+Control Active. The database copy matched the post-29 copy byte for byte.
+Do not present record 29 as the result of the failed attempt. No retry.
+
+### December 21 shutdown
+
+At 12:59 local time EndLab1 verified Tools switched from Disable to Enable
+Remote Control and the active marker count fell from one to zero. The normal
+Windows close request succeeded and SSH confirmed FLEXUserInterface exited.
+SerialLoom was left alone. The temporary desktop pilot checked the recorded
+12:34 PM background timestamp in place of No Setzero, so its noSetzero
+boolean means that timestamp matched. The repository guard is unchanged.

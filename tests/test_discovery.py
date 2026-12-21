@@ -185,3 +185,19 @@ def test_facility_reach_handles_config_only_status(monkeypatch, tmp_path):
     monkeypatch.setattr(instrument, "connect", lambda: Offline())
     offline = facility._reach()
     assert offline["ok"] is False and offline["error"] == "FLEX offline"
+
+
+def test_second_coffee_display_matches_export_and_mdb_loading():
+    # Live numeric capture. CSV sample labels and DB name redacted, line endings normalized.
+    fixture = Path(__file__).parent / "data/record-28.json"
+    data = json.loads(fixture.read_text(encoding="utf-8"))
+    records = data["captures"]
+    assert [r["command"] for r in records] == ["1"] + [f"70{i}" for i in range(1, 9)]
+    assert all(r["reply"] == "K" for r in records)
+    report = display.compare(records, data["csv"].encode())
+    assert report["csv_record"] == data["record"] == 28
+    assert report["all_compared_values_match"]
+    assert report["loading_factor"] == round(data["loading_factor_mdb"], 4)
+    decoded = display.decode(records)
+    assert len(decoded["channels"]) == 50 and len(decoded["peaks"]) == 1
+    assert decoded["size_percent_slots"] == [{"size_um": 0, "percentile": 0}] * 10
