@@ -121,6 +121,22 @@ def test_the_instrument_s_own_warnings_reach_the_top(monkeypatch):
     assert out["warnings"][0] == "a prompt is open on screen" and "'Experiment Setup'" in out["warnings"][1]
     assert out["instrument"]["warnings"] == ["a prompt is open on screen"]          # still there too
 
+
+def test_unreachable_instrument_does_not_ask_for_dialogs(monkeypatch):
+    """When status() reports reachable False, api.instrument() skips dialogs() (avoids an extra round trip and
+    preserves slow-start refusals)."""
+    from psa_translator import instrument
+
+    class Stub:
+        def status(self):
+            return {"reachable": False, "why": "the software is not running"}
+
+        def dialogs(self):
+            raise AssertionError("dialogs() called while unreachable")
+    monkeypatch.setattr(instrument, "connect", lambda: Stub())
+    out = api.instrument()
+    assert out["ok"] and out["instrument"]["reachable"] is False and "warnings" not in out
+
 def test_what_a_stop_left_changed_is_reported():
     """ftirt C6: OMNIC's own stop left its Collect window open (the next spectrum went into it); the runner put back
     what it set and never looked further. Now the whole state is read again and compared with before."""
@@ -267,9 +283,37 @@ def test_the_mcp_server_starts_without_the_instrument_s_libraries():
     code = ("import sys; import psa_translator.mcp_server, psa_translator.api, psa_translator.session, "
             "psa_translator.facility, psa_translator.runner, psa_translator.cli; "
             f"print(sorted(m for m in {heavy!r} if m in sys.modules))")
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+    out = subprocess.run([sys.executable, "-X", "utf8", "-c", code], capture_output=True, text=True,  # UTF-8 both ends
+                         encoding="utf-8", timeout=60)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == "[]", out.stdout
+
+
+def test_the_mcp_server_reports_its_version():
+    """duettat (labt 2026.12.18.1): serverInfo.version was "" (SDK 2.x's default). The answer to initialize, over
+    stdio as the Claude app starts it, names psat's own __version__."""
+    import subprocess
+    import sys
+    import threading
+    import pytest
+    pytest.importorskip("mcp")
+    import psa_translator
+    p = subprocess.Popen([sys.executable, "-c", "from psa_translator.mcp_server import server; server.run()"],
+                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                         text=True, encoding="utf-8")
+    stop = threading.Timer(60, p.kill)        # a hung server ends; a daemon, cancelled below: pytest exits at once
+    stop.daemon = True
+    stop.start()
+    try:
+        p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}}) + "\n")
+        p.stdin.flush()
+        info = json.loads(p.stdout.readline())["result"]["serverInfo"]
+    finally:
+        stop.cancel()
+        p.kill()
+        p.wait()
+    assert info["name"] == "psat" and info["version"] == psa_translator.__version__
 
 
 def test_long_lists_reach_the_chat_compacted(monkeypatch):

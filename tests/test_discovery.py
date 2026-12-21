@@ -8,7 +8,7 @@ from psa_translator import api, bridge, config, display, exports, instrument, pr
 
 
 def captures():
-    return json.loads((Path(display.__file__).parent / "sim/sync_display.json").read_text())
+    return json.loads((Path(display.__file__).parent / "sim/sync_display.json").read_text(encoding="utf-8"))
 
 
 def test_readback_matches_coffee():
@@ -64,20 +64,20 @@ def test_list_sops_workflow(tmp_path, monkeypatch):
 
 def test_stale_or_ambiguous_chooser_is_rejected(tmp_path):
     snapshot = tmp_path / "capture.json"
-    pairs = json.loads(config.sop_snapshot().read_text())
+    pairs = json.loads(config.sop_snapshot().read_text(encoding="utf-8"))
     for malformed in ([], [{"count": 0, "items": []}], pairs[:1], [pairs[1], pairs[1]],
                       [dict(pairs[0], count=1), pairs[1]]):
-        snapshot.write_text(json.dumps(malformed))
+        snapshot.write_text(json.dumps(malformed), encoding="utf-8")
         with pytest.raises(ValueError):
             sops.list_sops(snapshot)
     pairs[0]["items"][0]["text"] = "COFFEE"
-    snapshot.write_text(json.dumps(pairs))
+    snapshot.write_text(json.dumps(pairs), encoding="utf-8")
     with pytest.raises(ValueError, match="ambiguous"):
         sops.list_sops(snapshot)
 
 
 def test_current_sop_is_read_from_both_fields():
-    lists = json.loads(config.sop_snapshot().read_text())
+    lists = json.loads(config.sop_snapshot().read_text(encoding="utf-8"))
     data = {"base_sop": "CAFFE", "user_modified": True, "observed_at": "2026-12-16T13:11:19-05:00",
             "lists": lists}
     assert sops.current(data)["user_modified"] is True
@@ -129,3 +129,59 @@ def test_historical_channel_export():
         exports.parse_channel_table(data.rsplit(b"\r", 1)[0])
     with pytest.raises(ValueError):
         exports.parse(data)
+
+
+def test_audit_tier1_and_read_sops_hygiene(monkeypatch):
+    import importlib.util
+    from psa_translator import winsetup
+
+    ps1 = (Path(sops.__file__).with_name("read_sops.ps1")).read_text(encoding="utf-8")
+    assert "$root.FindAll([System.Windows.Automation.TreeScope]::Children, $filter)" in ps1
+    assert "$root.FindAll([System.Windows.Automation.TreeScope]::Descendants" not in ps1
+
+    st = config.settings()
+    assert st["PSAT_EXPORT_DIR"] == str(config.export_dir())
+    assert st["PSAT_SOP_SNAPSHOT"] == str(config.sop_snapshot())
+
+    assert "serial" in winsetup.MODULES
+
+    monkeypatch.setenv("PSAT_MODE", "instrument")
+    info = bridge.info()
+    assert "TEMPLATE" not in (info.get("why") or "")
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("build_installer", root / "installer" / "build_installer.py")
+    bi = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bi)
+    assert "TESTING.md" in bi.DOCS
+    sample = ('<a href="tools/read_sops.ps1">ps</a> <a href="docs/commands.json">j</a> '
+              '<a href="TESTING.html#setup">t</a> <a href="#local">a</a> '
+              '<a href="https://example.org/file.json">ext</a>')
+    rewritten = bi.doc_links_to_repo(sample, ver="2026.12.18.3")
+    assert "/blob/2026.12.18.3/tools/read_sops.ps1" in rewritten
+    assert "/blob/2026.12.18.3/docs/commands.json" in rewritten
+    assert 'href="TESTING.html#setup"' in rewritten
+    assert 'href="#local"' in rewritten
+    assert 'href="https://example.org/file.json"' in rewritten
+
+
+def test_facility_reach_handles_config_only_status(monkeypatch, tmp_path):
+    from psa_translator import facility
+
+    assert facility._reach()["ok"] is True
+
+    monkeypatch.setenv("PSAT_MODE", "instrument")
+    monkeypatch.setenv("PSAT_EXPORT_DIR", str(tmp_path))
+    assert facility._reach()["ok"] is True
+
+    monkeypatch.setenv("PSAT_EXPORT_DIR", str(tmp_path / "missing"))
+    missing = facility._reach()
+    assert missing["ok"] is False and "PSAT_EXPORT_DIR" in missing["error"]
+
+    class Offline:
+        def status(self):
+            return {"reachable": False, "why": "FLEX offline"}
+
+    monkeypatch.setattr(instrument, "connect", lambda: Offline())
+    offline = facility._reach()
+    assert offline["ok"] is False and offline["error"] == "FLEX offline"

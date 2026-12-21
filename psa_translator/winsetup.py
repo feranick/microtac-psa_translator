@@ -29,7 +29,7 @@ from pathlib import Path
 
 from lab_translator import winsetup as W
 
-MODULES = ["lab_translator", "psa_translator", "mcp", "cryptography", "segno", "psutil", "filelock"]
+MODULES = ["lab_translator", "psa_translator", "mcp", "cryptography", "segno", "psutil", "filelock", "serial"]
 #           TEMPLATE: the instrument's own libraries too (numpy, its SDK...)
 NEEDS = ("The session window must be open at the PC, in the desktop session where FLEX runs: it runs the "
          "bridge (Start > psat > psat session, or `psat bridge start` over SSH).")  # TEMPLATE: what runs first

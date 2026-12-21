@@ -80,6 +80,38 @@ def test_newest_by_export_time_and_no_silent_fallback(tmp_path, monkeypatch):
         exports.read_result(tmp_path)
 
 
+def test_stray_mtdata_files_ignored_when_older_and_refused_when_newer(tmp_path, monkeypatch):
+    import os
+    monkeypatch.setattr(exports.time, "sleep", lambda _: None)
+    only_stray = tmp_path / "MTData_notes.csv"
+    only_stray.write_bytes(b"notes")
+    with pytest.raises(ValueError, match="MTData_notes.csv"):
+        exports.read_result(tmp_path)
+
+    valid = tmp_path / SOURCE
+    valid.write_bytes(DATA)
+    base_ns = valid.stat().st_mtime_ns
+    os.utime(only_stray, ns=(base_ns - 10_000_000_000, base_ns - 10_000_000_000))
+    bad_date_old = tmp_path / "MTData_31_02_2026_12_00_00.csv"
+    bad_date_old.write_bytes(DATA)
+    os.utime(bad_date_old, ns=(base_ns - 5_000_000_000, base_ns - 5_000_000_000))
+    assert exports.read_result(tmp_path)["source"] == SOURCE
+
+    newer_stray = tmp_path / "MTData_2027-01-01.csv"
+    newer_stray.write_bytes(DATA)
+    os.utime(newer_stray, ns=(base_ns + 5_000_000_000, base_ns + 5_000_000_000))
+    with pytest.raises(ValueError, match="MTData_2027-01-01.csv"):
+        exports.read_result(tmp_path)
+    assert exports.read_result(tmp_path, SOURCE)["record"] == 27
+    newer_stray.unlink()
+
+    bad_date_new = tmp_path / "MTData_31_02_2027_12_00_00.csv"
+    bad_date_new.write_bytes(DATA)
+    os.utime(bad_date_new, ns=(base_ns + 5_000_000_000, base_ns + 5_000_000_000))
+    with pytest.raises(ValueError, match="MTData_31_02_2027_12_00_00.csv"):
+        exports.read_result(tmp_path)
+
+
 @pytest.mark.parametrize("study", [{"kind": "result"}, {"kind": "result", "source": "../" + SOURCE},
                                    {"kind": "result", "source": None}, {"kind": "last_result", "channels": "yes"},
                                    {"kind": "last_result", "source": SOURCE}, {"kind": "measure"},

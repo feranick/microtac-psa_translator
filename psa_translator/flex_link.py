@@ -55,6 +55,28 @@ def exchange(sender, receiver, data):
 # Labels are for the CLI only. FLEX converts the unsigned selector byte to decimal.
 # Selector 9 reads zeta data and is outside this Sync probe.
 TABLES = {f"70{i}": bytes((0x37, i)) for i in range(1, 9)}
+REPLY_TIMEOUT_S = 6.0
+STOP_POLL_S = 0.2
+QUIET_TIMEOUT_S = 0.6
+PAYLOAD_TIMEOUT_S = 6.0
+
+
+def _read_reply(client, *, stopped=None, timeout_s: float = REPLY_TIMEOUT_S, poll_s: float = STOP_POLL_S) -> bytes:
+    """Read FLEX's single-byte reply; when `stopped` is given, poll in short slices so STOP acts within ~0.2 s."""
+    if not stopped:
+        client.timeout = timeout_s
+        return client.read(1)
+    deadline = time.monotonic() + timeout_s
+    while True:
+        if stopped():
+            raise ValueError("Cancelled while waiting for FLEX reply")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return b""
+        client.timeout = min(poll_s, remaining)
+        reply = client.read(1)
+        if reply:
+            return reply
 
 
 def capture_tables(client, selectors, *, stopped=None, validate=None):
@@ -66,7 +88,6 @@ def capture_tables(client, selectors, *, stopped=None, validate=None):
         for command in ("1", *selectors):
             if stopped and stopped():
                 raise ValueError("Cancelled before next display request")
-            client.timeout = 6
             start = time.monotonic()
             data = b"1" if command == "1" else TABLES[command]
             record = {"command": command, "tx_hex": data.hex(" ")}
@@ -75,7 +96,7 @@ def capture_tables(client, selectors, *, stopped=None, validate=None):
                 raise ValueError("Pending traffic before command")
             if client.write(data) != len(data):
                 raise OSError("Incomplete command write")
-            reply = client.read(1)
+            reply = _read_reply(client, stopped=stopped)
             record.update(reply=reply.decode("ascii", "backslashreplace"),
                           elapsed_s=round(time.monotonic() - start, 3))
             if reply != b"K":
@@ -85,14 +106,23 @@ def capture_tables(client, selectors, *, stopped=None, validate=None):
                     raise ValueError("Extra bytes after ping")
                 continue
             # No frame length is documented. Preserve raw text and stop at a quiet interval.
-            client.timeout = 0.6
+            client.timeout = QUIET_TIMEOUT_S
             buf = bytearray()
-            deadline = time.monotonic() + 6
-            while block := client.read(min(65536 - len(buf), client.in_waiting or 1)):
+            deadline = time.monotonic() + PAYLOAD_TIMEOUT_S
+            while True:
+                if stopped and stopped():
+                    if buf:
+                        record["payload"] = buf.decode("ascii", "backslashreplace")
+                    raise ValueError("Cancelled during display data capture")
+                block = client.read(min(65536 - len(buf), client.in_waiting or 1))
+                if not block:
+                    break
                 buf.extend(block)
                 if len(buf) >= 65536 or time.monotonic() >= deadline:
                     raise ValueError("Data exceeded capture bound")
             record["payload"] = buf.decode("ascii", "backslashreplace")
+            if stopped and stopped():
+                raise ValueError("Cancelled during display data capture")
             if not buf.startswith(b"\r\n") or not buf.endswith(b"\r\n"):
                 raise ValueError("Expected CR LF before and after data")
             if not buf.strip() or any(c not in (9, 10, 13) and not 32 <= c < 127 for c in buf):
@@ -118,7 +148,7 @@ def check(args, *, stopped=None, validate=None):
         matches = [p for p in ports if p.device == name]
         if len(matches) != 1 or not eligible(matches[0]):
             raise ValueError(f"{name} is reserved, missing or not identifiable as SerialLoom. Check ports.")
-        if args.action == "tables" and matches[0].serial_number != args.serial:
+        if args.action == "tables" and (matches[0].serial_number or "").upper() != str(args.serial or "").upper():
             raise ValueError("SerialLoom endpoint identity mismatch")
 
     with open_port(args.psat) as client:

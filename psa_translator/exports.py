@@ -127,12 +127,37 @@ def _select(folder: Path, name: str | None) -> Path:
     files = [p for p in folder.iterdir() if p.name.lower().startswith("mtdata_") and p.suffix.lower() == ".csv"]
     if not files:
         raise ValueError("No MTData CSV in the configured FLEX export directory")
-    dated = [(timestamp(p.name), p) for p in files]
+    dated, stray = [], []
+    for p in files:
+        try:
+            dated.append((timestamp(p.name), p))
+        except ValueError:
+            stray.append(p)
+    if not dated:
+        names = ", ".join(sorted(p.name for p in stray))
+        raise ValueError(f"Unrecognized MTData CSV name(s) with no valid FLEX export: {names}")
     newest = max(t for t, _ in dated)
     matches = [p for t, p in dated if t == newest]
     if len(matches) != 1:
         raise ValueError("Ambiguous latest export. Select an exact filename")
-    return matches[0]
+    winner = matches[0]
+    if stray:
+        winner_mtime = winner.stat().st_mtime_ns
+        newer = []
+        for p in stray:
+            try:
+                st = p.stat()
+            except OSError:
+                newer.append(p.name)
+            else:
+                if st.st_mtime_ns >= winner_mtime:
+                    newer.append(p.name)
+        if newer:
+            raise ValueError(
+                f"Unrecognized MTData CSV is at least as new as {winner.name}: {', '.join(sorted(newer))}. "
+                "Verify whether FLEX changed its export format or move the stray file out of the export folder"
+            )
+    return winner
 
 
 def read_result(folder: Path, name: str | None = None, *, channels: bool = False) -> dict:

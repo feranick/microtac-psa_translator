@@ -91,7 +91,7 @@ def info() -> dict:
     stale. TEMPLATE: what the last verb found (kept by the verbs), or a check that cannot block."""
     if config.simulated():
         return {"reachable": True, "why": "simulated", "dialogs": dialogs()}
-    return {"reachable": None, "why": "not checked by the bridge yet (TEMPLATE: bridge.info)", "dialogs": dialogs()}
+    return {"reachable": None, "why": "waiting for the bridge's first check", "dialogs": dialogs()}
 
 
 def make(sim: bool | None = None, kind: str = "console"):

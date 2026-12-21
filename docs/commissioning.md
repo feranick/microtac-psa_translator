@@ -254,6 +254,20 @@ five shares of the March 10 example correctly. Request 20261218_101531_387_6e81
 returned calculated Number peaks from an MDB. The isolated test profile was
 temporary. 170 Python tests passed and one viewer test skipped without a display.
 
+## 2026-12-18: changes after commissioning (2026.12.18.3)
+
+`read_sops.ps1` now searches FLEX's own top-level windows (by FLEX's process ID) and what is inside them, not the
+whole desktop. R6 and C4 above were observed with the earlier search, on 2026-12-16. Run R6 (saved SOP names, with
+CAFFE and COFFEE, and the current SOP with its modified flag) and C4 (from a fresh chat, chooser open, then closed,
+then the bridge offline) again with 2026.12.18.3 installed, and record them here. Nothing else in 2026.12.18.3
+changes how psat talks to FLEX.
+
+2026.12.19.3 changes how a display read waits on FLEX: STOP is checked during the wait for FLEX's reply and while
+its data arrive, not only between selectors. Commands and the 0.6 s quiet interval are unchanged. At the PC, press
+STOP once during a `display_result` and record: how soon it ended, that psat sent nothing more, and that the next
+request refused or cleared any late byte from FLEX (F1). The newest-export choice also changed (stray
+`MTData_*.csv`); that is checked offline (F2).
+
 ## December 21 reconnection
 
 2026-12-21, P2. SSH hostname and interactive RDP both passed after December 18

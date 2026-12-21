@@ -29,8 +29,11 @@ $flex = @(Get-Process -Name FLEXUserInterface)
 if ($flex.Count -ne 1) { throw 'Expected one FLEX session.' }
 $root = [System.Windows.Automation.AutomationElement]::RootElement
 $filter = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty), $flex[0].Id
-$visible = @($root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $filter) |
-    Where-Object { -not $_.Current.IsOffscreen })
+$windows = @($root.FindAll([System.Windows.Automation.TreeScope]::Children, $filter))
+$visible = @(foreach ($window in $windows) {
+    $window.FindAll([System.Windows.Automation.TreeScope]::Subtree, $filter) |
+        Where-Object { -not $_.Current.IsOffscreen }
+})
 if (@($visible | Where-Object { $_.Current.Name -eq 'Select Saved SOP' }).Count -ne 1) {
     throw 'Expected the Select Saved SOP chooser on the current desktop.'
 }

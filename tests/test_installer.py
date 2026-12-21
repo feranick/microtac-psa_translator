@@ -41,9 +41,9 @@ def test_install_writes_the_entry_with_psat_mcp_on_the_path(tmp_path, monkeypatc
                             log=log)
     assert code in (0, 2)                                    # 2: a warning (no Tk here)
     assert added == [(tmp_path / "bin", True)]               # every account's PATH
-    text = (tmp_path / "connect.txt").read_text()
+    text = (tmp_path / "connect.txt").read_text(encoding="utf-8")
     assert '"psat-mcp"' in text and "psat bridge start" in text
-    assert "the MCP server loads" in (tmp_path / "install.log").read_text()
+    assert "the MCP server loads" in (tmp_path / "install.log").read_text(encoding="utf-8")
 
 
 def test_without_the_path_the_entry_runs_the_module_with_the_console_python(tmp_path):
@@ -57,7 +57,7 @@ def test_without_the_path_the_entry_runs_the_module_with_the_console_python(tmp_
 def test_psat_connect_prints_and_writes_the_entry(capsys):
     assert cli.main(["connect", "--user", "me", "--host", "pc.example.org"]) == 0
     out = capsys.readouterr().out
-    text = (config.home() / "connect.txt").read_text()
+    text = (config.home() / "connect.txt").read_text(encoding="utf-8")
     assert text.strip() in out and "me@pc.example.org" in text and "-m psa_translator.cli instrument'" in text
 
 
@@ -82,7 +82,7 @@ def test_an_update_in_progress_ends_psat_at_once(tmp_path, monkeypatch):
     """psat-installing beside the Python's folder: importing the package ends the process (exit 75)."""
     (tmp_path / "python").mkdir()
     marker = tmp_path / "psat-installing"
-    marker.write_text("x")
+    marker.write_text("x", encoding="utf-8")
     monkeypatch.setattr(sys, "prefix", str(tmp_path / "python"))
     with pytest.raises(SystemExit) as e:
         importlib.reload(psa_translator)
@@ -91,14 +91,39 @@ def test_an_update_in_progress_ends_psat_at_once(tmp_path, monkeypatch):
     importlib.reload(psa_translator)
 
 
+def test_labt_s_guides_travel_with_the_setup(tmp_path):
+    """labt 2026.12.19.4: the administrator's guide (labt's lab_translator/guides) goes in the setup beside this
+    translator's guides, with psat's name, prefix and port; the Start menu has it for administrators."""
+    b = build_installer()
+    (tmp_path / "ADMIN_GUIDE.md").write_text("# Admin\n<!-- labt only: x -->\n`<tool>` names any\n<!-- /labt only -->\n"
+                                             "`<tool> admin` `<PREFIX>_FACILITY` port `<port>`\n", encoding="utf-8")
+    src = dict(b.guide_sources(tmp_path))
+    assert list(src)[:len(b.DOCS)] == list(b.DOCS) and "ADMIN_GUIDE.md" in src
+    assert src["ADMIN_GUIDE.md"] == "# Admin\n`psat admin` `PSAT_FACILITY` port `8943`\n"
+    assert "ADMIN_GUIDE.md" not in dict(b.guide_sources(tmp_path / "none"))      # an older labt: left out
+    assert b.doc_links_to_repo('<a href="ADMIN_GUIDE.html#x">a</a>', ver="V") == '<a href="ADMIN_GUIDE.html#x">a</a>'
+    nsi = (INSTALLER / "psat.nsi").read_text(encoding="utf-8")
+    assert '"$SMPROGRAMS\\psat\\psat guide for administrators.lnk" "$INSTDIR\\docs\\ADMIN_GUIDE.html"' in nsi
+
+
 def test_the_guides_link_repository_files_at_this_tag():
+    """labt 2026.12.18.3: every relative link that is not a shipped guide goes to the repository at the tag (a
+    script and a JSON stayed broken while only .md links went)."""
     b = build_installer()
     html = b.doc_links_to_repo('<a href="planning.md#x">p</a> <a href="INSTALL.html">i</a>', ver="2026.01.01.1")
     assert "/blob/2026.01.01.1/planning.md#x" in html and 'href="INSTALL.html"' in html
+    links = {"tools/read_sops.ps1": "/blob/V/tools/read_sops.ps1", "docs/commands.json#k": "/blob/V/docs/commands.json#k",
+             "./tests/data/x.json": "/blob/V/tests/data/x.json", "examples/": "/tree/V/examples",
+             "./": "/tree/V"}
+    for link, to in links.items():
+        assert b.doc_links_to_repo(f'<a href="{link}">x</a>', ver="V") == f'<a href="{b.REPO}{to}">x</a>', link
+    for link in ("#section", "README.html#a", "./README.html#a", "INSTALL.md", "./INSTALL.md",
+                 "https://example.org/a.json", "mailto:x@example.org", "/abs", "../outside.md"):
+        assert b.doc_links_to_repo(f'<a href="{link}">x</a>', ver="V") == f'<a href="{link}">x</a>', link
 
 
 def test_the_installer_s_files_are_there():
-    nsi = (INSTALLER / "psat.nsi").read_text()
+    nsi = (INSTALLER / "psat.nsi").read_text(encoding="utf-8")
     for f in re.findall(r'File "/oname=[^"]+" "([^"]+)"', nsi):
         assert (INSTALLER / f).exists(), f
     for f in ("psat.cmd", "psat-mcp.cmd", "psat-shell.ps1"):
@@ -113,7 +138,7 @@ def test_the_installer_s_files_are_there():
     assert '"$SMPROGRAMS\\psat\\psat view.lnk" "$INSTDIR\\python\\pythonw.exe" "-m psa_translator.cli view"' in nsi
     init = nsi[nsi.index("Function .onInit"):]
     assert "SetShellVarContext all" in init[:init.index("FunctionEnd")]        # $DESKTOP: the common desktop
-    end = (INSTALLER / "psat-end.ps1").read_text()
+    end = (INSTALLER / "psat-end.ps1").read_text(encoding="utf-8")
     assert "runner.json" in end and "psat-exit" in end           # labt's request folders: the runner's pid
 
 
@@ -123,12 +148,13 @@ def test_the_nsis_script_compiles(tmp_path):
     for d in ("python", "bin", "docs", "examples"):
         (st / d).mkdir(parents=True)
     for f in ("python/python.exe", "python/pythonw.exe", "docs/INSTALL.html"):
-        (st / f).write_text("")
+        (st / f).write_text("", encoding="utf-8")
     for f in (INSTALLER / "bin").iterdir():
         shutil.copy2(f, st / "bin" / f.name)
     out = tmp_path / "psat-setup-test.exe"
     p = subprocess.run(["makensis", "-V2", "-WX", "-DVERSION=2026.01.01.1", f"-DSTAGE={st}", f"-DOUTFILE={out}",
-                        str(INSTALLER / "psat.nsi")], capture_output=True, text=True)
+                        str(INSTALLER / "psat.nsi")], capture_output=True, text=True,
+                       encoding="locale", errors="replace")   # makensis writes in the system's own encoding
     assert p.returncode == 0, p.stdout + p.stderr
     assert out.stat().st_size > 50_000
 
@@ -136,6 +162,6 @@ def test_the_nsis_script_compiles(tmp_path):
 def test_the_labt_pin_is_kept_apart_from_the_instrument_s_libraries():
     """labt 2026.12.16.3: the pin's line, then a fixed line, then the instrument's own libraries: a pin move at
     `copier update` then never touches a line next to theirs, and merges on its own."""
-    lines = (ROOT / "pyproject.toml").read_text().splitlines()
+    lines = (ROOT / "pyproject.toml").read_text(encoding="utf-8").splitlines()
     pin = next(i for i, line in enumerate(lines) if line.strip().startswith('"lab_translator=='))
     assert lines[pin + 1].strip() == "# the instrument's own libraries go below this line"

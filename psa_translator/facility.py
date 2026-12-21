@@ -40,15 +40,21 @@ def _cancel(request: str, by: str) -> dict:
 
 
 def _reach() -> dict:
-    """Can this account reach the PSA? TEMPLATE: what stands between a session and the instrument (its software
-    running, a connection)."""
+    """Can this account reach the PSA? In instrument mode `ExportReader.status()` reports `reachable: None`
+    (configuration only, without probing FLEX), so a session is reachable unless `reachable` is False or the
+    configured export directory is missing."""
     from . import instrument
     try:
         st = instrument.connect().status()
     except Exception as ex:  # noqa: BLE001
         return {"ok": False, "error": str(ex), "note": "the PSA cannot be reached"}
-    return {"ok": True} if st.get("reachable") else {"ok": False, "error": st.get("why") or "not reachable",
-                                                     "note": "the PSA cannot be reached"}
+    if st.get("reachable") is False:
+        return {"ok": False, "error": st.get("why") or "not reachable", "note": "the PSA cannot be reached"}
+    if st.get("reachable") is None and not st.get("exports_available"):
+        return {"ok": False,
+                "error": "FLEX export directory unavailable. Check PSAT_EXPORT_DIR on the PSA PC",
+                "note": "the PSA cannot be reached"}
+    return {"ok": True}
 
 
 class _LazyTools:

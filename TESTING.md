@@ -3,8 +3,7 @@
 ## Resume here
 
 **December 21, 2026.** SSH and interactive RDP worked. Windows has psat
-2026.12.19.5, newer than the 2026.12.17.2 checkout with local archive work.
-Do not deploy this checkout over the installed build. [P2 passed](docs/commissioning.md#december-21-reconnection)
+2026.12.19.5. The archive features in this checkout have not been deployed. [P2 passed](docs/commissioning.md#december-21-reconnection)
 after starting the saved pair. Recheck the link after each sign-in.
 
 [Direct MDB retrieval and CSV matching](docs/mdb.md) work offline on local copies. The 70-entry mapping still needs paired reports.

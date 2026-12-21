@@ -6,10 +6,10 @@
 Runs on Windows, macOS or Linux with Python 3.14+ and pip (dsxt's build_installer.py, itself from phnt's). It:
   1. takes python.org's embeddable Python for 64-bit Windows (downloaded once to build/installer/cache, or
      --python-zip FILE) and turns on its site-packages ('import site' in its ._pth file);
-  2. builds the psa-translator wheel and installs it, with its extra mcp and every dependency (labt, numpy),
-     as Windows wheels into that Python's Lib/site-packages (pip --platform win_amd64: no compiler, nothing runs
-     at install time). TEMPLATE: what the instrument needs at the PC that cannot be shipped (instront compiles a
-     helper there against the vendor's installed API, in winsetup.instrument_checks);
+  2. builds the psa-translator wheel and installs it, with its extra mcp and every dependency (labt,
+     and the instrument's libraries), as Windows wheels into that Python's Lib/site-packages (pip --platform win_amd64:
+     no compiler, nothing runs at install time). TEMPLATE: what the instrument needs at the PC that cannot be shipped
+     (instront compiles a helper there against the vendor's installed API, in winsetup.instrument_checks);
   3. adds tkinter (labt's session window on a facility PC), which the embeddable Python lacks: Lib/tkinter,
      _tkinter.pyd, the Tcl/Tk DLLs and the tcl folder, copied from a full Windows Python of the same version
      (--tk-from FOLDER; by default the Python running this script when it is Windows' and the same X.Y, as on
@@ -31,6 +31,7 @@ import argparse
 import hashlib
 import os
 import platform
+import posixpath
 import re
 import shlex
 import shutil
@@ -48,8 +49,8 @@ EXTRAS = "mcp"
 # dependencies that are Windows-only by their markers: pip evaluates markers for the computer it runs on, so a build
 # on macOS or Linux would leave them out
 WINDOWS_ONLY = ["pywin32>=306", "colorama"]               # the MCP SDK's and click's, on Windows
-DOCS = ["README.md", "INSTALL.md"]                          # TEMPLATE: TESTING.md when it exists
-SLIM = ("numpy",)                                          # its test suite: never imported
+DOCS = ["README.md", "INSTALL.md", "TESTING.md"]            # TESTING.md: README links to it
+SLIM = ("numpy",)                                          # their test suites, never imported (none if not installed); TEMPLATE: more
 
 CSS = """body{font-family:Segoe UI,system-ui,sans-serif;max-width:1000px;margin:2em auto;padding:0 1em;line-height:1.5;
 color:#1d1d1f}code,pre{font-family:Consolas,monospace;background:#f3f3f3}pre{padding:.8em;overflow-x:auto}
@@ -205,17 +206,60 @@ def copy_tk(pydir: Path, tag: str, src: str | None) -> bool:
 REPO = "https://github.com/feranick/microtac-psa_translator"
 
 
-def doc_links_to_repo(body: str, ver: str | None = None) -> str:
-    """A link to a repository file the installer does not ship (planning.md, CHANGELOG.md, GUIDE.md) goes to
-    that file at this version's tag on GitHub, not to a file missing from the install."""
+def doc_links_to_repo(body: str, ver: str | None = None, shipped=None) -> str:
+    """Every relative link that is not a shipped guide goes to that path at this version's tag on GitHub, not to a
+    file missing from the install: planning.md, CHANGELOG.md, GUIDE.md, a script (tools/x.ps1), a JSON
+    (docs/commands.json, test data), a folder (labt 2026.12.18.3: only .md links went before). The guides sit at the
+    repository's root, as DOCS names them; `shipped`: the links that stay (default: DOCS, as .html and .md)."""
     ver = ver or version()
-    return re.sub(r'href="([A-Za-z0-9_./-]+\.md)(#[^"]*)?"',
-                  lambda m: m.group(0) if "://" in m.group(1) or m.group(1).startswith("/") else
-                  f'href="{REPO}/blob/{ver}/{m.group(1)}{m.group(2) or ""}"', body)
+    keep = set(shipped) if shipped is not None else {d for n in [*DOCS, *LABT_DOCS] for d in (n, n[:-3] + ".html")}
+
+    def to_repo(m):
+        path, frag = m.group(1), m.group(2) or ""
+        if (not path or path in keep or path.startswith("/")
+                or re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", path)):   # an anchor, a guide, http:, mailto:, ...
+            return m.group(0)
+        norm = posixpath.normpath(path)
+        if norm in keep or norm == ".." or norm.startswith("../"):   # a shipped guide (./README.html) or outside the repo
+            return m.group(0)
+        if norm == ".":
+            return f'href="{REPO}/tree/{ver}{frag}"'
+        kind = "tree" if path.endswith("/") else "blob"           # GitHub sends a folder's blob link to tree too
+        return f'href="{REPO}/{kind}/{ver}/{norm}{frag}"'
+    return re.sub(r'href="([^"#]*)(#[^"]*)?"', to_repo, body)
 
 
-def render_docs(dest: Path) -> None:
-    """The guides as Markdown and HTML (the HTML opens with a double click on any Windows PC)."""
+LABT_DOCS = ("ADMIN_GUIDE.md",)   # labt's guides, from the labt the setup carries (lab_translator/guides)
+
+
+def labt_guide(text: str) -> str:
+    """A labt guide as this translator's: its name, its variables' prefix and its port in place of labt's words, and
+    without what only labt's copy says (between <!-- labt only ... --> and <!-- /labt only -->)."""
+    text = re.sub(r"<!-- labt only.*?<!-- /labt only -->\n*", "", text, flags=re.S)
+    return text.replace("<tool>", "psat").replace("<PREFIX>", "PSAT").replace("<port>", "8943")
+
+
+def guide_sources(labt_guides: Path | None = None) -> list:
+    """[(name, text)]: this translator's guides (DOCS), then labt's (LABT_DOCS) from `labt_guides` (the staged labt's
+    lab_translator/guides; default: the labt this Python has), when there (labt 2026.12.19.4: the administrator's
+    guide)."""
+    out = [(n, (ROOT / n).read_text(encoding="utf-8")) for n in DOCS]
+    if labt_guides is None:
+        import importlib.util
+        spec = importlib.util.find_spec("lab_translator")
+        labt_guides = Path(spec.origin).parent / "guides" if spec and spec.origin else None
+    for n in LABT_DOCS:
+        p = Path(labt_guides) / n if labt_guides else None
+        if p and p.is_file():
+            out.append((n, labt_guide(p.read_text(encoding="utf-8"))))
+        else:
+            log(f"labt's {n} not found ({p}): not in the setup")
+    return out
+
+
+def render_docs(dest: Path, labt_guides: Path | None = None) -> None:
+    """The guides as Markdown and HTML (the HTML opens with a double click on any Windows PC): this translator's and
+    labt's (guide_sources)."""
     import importlib
     tools = BUILD / "tools"
     sys.path.insert(0, str(tools))
@@ -227,11 +271,12 @@ def render_docs(dest: Path) -> None:
         importlib.invalidate_caches()
         markdown = importlib.import_module("markdown")
     dest.mkdir(parents=True, exist_ok=True)
-    for name in DOCS:
-        src = ROOT / name
-        shutil.copy2(src, dest / name)
-        body = markdown.markdown(src.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "toc"])
-        body = re.sub(r'href="(' + "|".join(re.escape(d[:-3]) for d in DOCS) + r')\.md(#[^"]*)?"',
+    sources = guide_sources(labt_guides)
+    names = [n for n, _ in sources]
+    for name, text in sources:
+        (dest / name).write_text(text, encoding="utf-8")
+        body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc"])
+        body = re.sub(r'href="(' + "|".join(re.escape(d[:-3]) for d in names) + r')\.md(#[^"]*)?"',
                       lambda m: f'href="{m.group(1)}.html{m.group(2) or ""}"', body)
         body = doc_links_to_repo(body)
         title = name[:-3]
@@ -265,7 +310,7 @@ def stage(a, ver: str) -> tuple[Path, bool]:
     if a.require_tk and not has_tk:
         raise SystemExit("--require-tk: the staged Python has no working tkinter (see above)")
     shutil.copytree(HERE / "bin", st / "bin")
-    render_docs(st / "docs")
+    render_docs(st / "docs", st / "python" / "Lib" / "site-packages" / "lab_translator" / "guides")
     shutil.copytree(ROOT / "examples", st / "examples")
     (st / "VERSION.txt").write_text(f"psa-translator {ver}\n", encoding="utf-8")
     size = sum(f.stat().st_size for f in st.rglob("*") if f.is_file())
