@@ -310,3 +310,6 @@ and reports. Validate the desktop bridge independently before MCP exposure.
 verified. Only three identifier differences found. CAFFE uses GLASS,
 transparent and spherical. Confirm those assumptions with the operator.
 Remaining work includes general grid readback and database recall controls.
+
+**2026-12-21, W2/W1.** [Live COFFEE selection and ID readback](docs/commissioning.md#december-21-conversational-setup)
+passed through commissioning pilots. Recheck live state before supervised A1.

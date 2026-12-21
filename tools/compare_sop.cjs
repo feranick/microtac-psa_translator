@@ -1,9 +1,9 @@
-// Compare saved and last-used measurement settings in an offline config.mdb copy.
+// Compare two saved or saved and last-used measurement settings in an offline config.mdb copy.
 // stdout can include local sample identifiers. Never infer the current UI from LAST USED.
 const fs = require('node:fs');
 const {isDeepStrictEqual} = require('node:util');
 
-function compare(read, name, bench = 14) {
+function compare(read, name, bench = 14, other = 'LAST USED') {
     function one(table, key, value) {
         const rows = read(table).filter(row => row[key] === value);
         if (rows.length !== 1) throw new Error(`Expected one ${table} row for ${key}`);
@@ -37,7 +37,7 @@ function compare(read, name, bench = 14) {
             percentiles: array(percentile_id), sizePercent: array(percentile_size_id)};
     }
     if (!name || name === 'LAST USED') throw new Error('Provide a saved base name');
-    const saved = load(name), last = load('LAST USED');
+    const saved = load(name), last = load(other);
     const differences = {};
     let compared = 0;
     for (const group of Object.keys(saved)) {
@@ -47,11 +47,11 @@ function compare(read, name, bench = 14) {
             if (!isDeepStrictEqual(a,b)) differences[group+'.'+field] = {saved:a, last:b};
         }
     }
-    return {name, bench, compared, differences};
+    return {name, other, bench, compared, differences};
 }
 module.exports = compare;
 if (require.main === module) {
     const {default: MDBReader} = require('mdb-reader');
     const db = new MDBReader(fs.readFileSync(process.argv[2]));
-    console.log(JSON.stringify(compare(table => db.getTable(table).getData(),process.argv[3]),null,2));
+    console.log(JSON.stringify(compare(table => db.getTable(table).getData(),process.argv[3],14,process.argv[4]),null,2));
 }

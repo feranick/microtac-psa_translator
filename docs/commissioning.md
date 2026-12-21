@@ -338,3 +338,26 @@ FLEX was open, so hashes were computed on the copies.
 Regression passed 192 Python tests and eight Node tests. The local Python
 run skipped Windows guard replay and the graphical viewer. The offline
 comparison found 109 fields and three differences. See U4 for scope.
+
+## December 21 conversational setup
+
+W2 and W1, operator selected COFFEE and approved the title and two sample
+IDs. Raw evidence W01–W15 in the PSA user commissioning directory. Desktop
+and link pilots, no installed student workflow. See the [coffee comparison](sop-options.md#coffee-method-comparison-and-live-readback).
+
+- W01–W03 checked CAFFE / YES and previous identifiers, then canceled Options.
+- W04 selected exact COFFEE in the load combo. W05 confirmed only the
+  matching load question after checking the selected entry and owner.
+  Readback COFFEE / NO. W06–W09 surveyed all pages and closed the chooser.
+- W10 COM5 ping, Title, ID 1 and ID 2 returned K in 2.007, 2.004, 2.002
+  and 2.001 s respectively. W11 read COFFEE / YES. W12–W14 verified
+  exact text and canceled Options. Only the three requested values differed
+  between the 200-control W07 and W13 surveys. The other eight page images
+  matched exactly. A config.mdb copy after entry was byte-identical to the
+  pre-selection baseline. LAST USED still indicated CAFFE at that point.
+  Never substitute it for a live SOP read.
+- The approved identifiers were intentionally retained. Decline and
+  restoration tests remain open. No Set Zero, sample delivery or Run sent.
+- W15 at 12:01:21 EST returned to the enabled main screen with Remote
+  Control active and No Setzero. Background readiness requires a fresh
+  operator confirmation before A1.

@@ -84,3 +84,26 @@ The parser is scoped to the observed control layout. The MDB tool resolves
 particle, carrier, SDC and perspective array references before comparing
 values. LAST USED is persisted history and must be corroborated with
 the current display. Neither tool updates the database or contacts FLEX.
+
+## Coffee method comparison and live readback
+
+December 21, bench 14. Pass a second saved name after the first to
+tools/compare_sop.cjs to compare saved definitions. The output's last
+column then refers to that second name. Compare all 109 fields after
+resolving linked records. Disregard each method's own previous-name field
+when comparing settings. COFFEE and COFFEE_MYSTERY had identical defaults
+and measurement fields. CAFFE differed from COFFEE in title, sample ID 1,
+particle preset, shape and transparency. The live COFFEE survey confirmed
+coffee grounds, Irregular and Absorbing. FLEX hid the refractive index
+label and editor in this configuration. Treat the stored 1.51 as metadata
+only. All other settings pages agreed with CAFFE outside Identifiers and
+Particle Information. COFFEE_MYSTERY was compared offline only.
+
+The dry survey helper accepts -Base COFFEE with -Modified NO or YES.
+The W2 pilot load_coffee.ps1 is limited to this approved CAFFE-to-COFFEE
+transition. Request and Confirm are separate. Independently review the
+existing changes, target and exact question first. The W1 pilot coffee_ids.py
+requires an independently verified endpoint, idle screen, closed dialogs and
+operator-approved text. The 30-character guard on all three fields is a
+pilot limit. Check actual field length support before expanding it.
+No installed MCP writer was added. Use live readback after each operation.

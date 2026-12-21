@@ -6,7 +6,7 @@
 2026.12.19.5. The archive features in this checkout have not been deployed. [P2 passed](docs/commissioning.md#december-21-reconnection)
 after starting the saved pair. Recheck the link after each sign-in.
 
-[Desktop U1–U3](docs/flex-controls.md) passed on the dry display. Remote Control was restored and pinged. CAFFE still read User Modified YES. The [U4 comparison](docs/sop-options.md) found only three identifier changes. Confirm the saved GLASS optical preset before coffee.
+[Desktop U1–U3](docs/flex-controls.md) passed on the dry display. Remote Control was restored and pinged. The [W2/W1 pilots](docs/commissioning.md#december-21-conversational-setup) then loaded COFFEE and verified only three identifier changes. Recheck the active method and empty background readiness before A1.
 
 [Direct MDB retrieval and CSV matching](docs/mdb.md) work offline on local copies. The 70-entry mapping still needs paired reports.
 

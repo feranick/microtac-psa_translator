@@ -44,6 +44,20 @@ def field(rows, spec):
     return key, {"value": value, "enabled": row["enabled"], **({"choices": row["choices"]} if "choices" in row else {})}
 
 
+def page_fields(page, rows, specs):
+    # W07: absorbing coffee has no index editor. Never substitute the stored index.
+    if page == "Analysis/Particle Information" and not any(
+            r["kind"] == "EDIT" and (r["x"], r["y"]) == (494, 162) for r in rows):
+        if (field(rows, "transparency:447,221")[1]["value"] != "Absorbing"
+                or any(r["text"] == "Refractive Index:" for r in rows)
+                or sum(r["kind"] == "EDIT" for r in rows) != 1):
+            raise ValueError("Unrecognized particle layout")
+        fields = dict(field(rows, s) for s in specs.split() if not s.startswith("refractive_index:"))
+        fields["refractive_index"] = {"value": None, "visible": False}
+        return fields
+    return dict(field(rows, spec) for spec in specs.split())
+
+
 def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
@@ -61,7 +75,7 @@ def survey(path):
                 or [r["index"] for r in tabs] != list(map(int, suffix.split("-")))
                 or [r["pages"][r["index"]] for r in tabs] != page.split("/")):
             raise ValueError(f"Unverified page {page}")
-        settings[page] = dict(field(rows, spec) for spec in specs.split())
+        settings[page] = page_fields(page, rows, specs)
         controls[page] = [{k: v for k, v in r.items() if k not in ("handle", "parent")} for r in rows]
         images[page] = hashlib.sha256(Path(prefix + ".png").read_bytes()).hexdigest()
     # Exact identification of a visually reviewed grid, not a general grid reader.

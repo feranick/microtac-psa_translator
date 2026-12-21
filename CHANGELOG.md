@@ -24,3 +24,4 @@
 | 2026.12.19.5 | labt 2026.12.19.5 (pin, `copier update`): a session that cannot renew the certificate keeps serving the current one (users keep their pairing) and says why it should be renewed; the admin page shows the certificate's end date and when Save should renew it. No change to psat's code. |
 | Unreleased | Added FLEX desktop commissioning inventory, guarded navigation, Measurement SOP readback and Remote Control state tests. See U1–U3 in TESTING.md. No installed workflow changes. |
 | Unreleased | Cataloged the Sync dry SOP Options pages and added commissioning survey, Cancel and offline CAFFE comparison tools. |
+| Unreleased | Added exact COFFEE selection and identifier commissioning pilots, comparison of two saved SOPs and support for a hidden index on the absorbing dry layout. |

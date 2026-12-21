@@ -1,6 +1,9 @@
 # FLEX 12.2.0.0 commissioning only. Keep snapshots on the operator PC.
 param([Parameter(Mandatory)][string]$OutputPath,
-      [ValidateSet('Inspect','Open','Cancel','Survey')][string]$Action='Inspect')
+      [ValidateSet('Inspect','Open','Cancel','Survey')][string]$Action='Inspect',
+      [ValidateSet('CAFFE','COFFEE')][string]$Base='CAFFE',
+      [ValidateSet('YES','NO')][string]$Modified='YES',
+      [switch]$DefinitionsOnly)
 $ErrorActionPreference='Stop'
 trap { $_ | Out-String | Out-File ($OutputPath+'.err'); exit 1 }
 if (Test-Path $OutputPath) { throw 'New evidence path required' }
@@ -90,6 +93,7 @@ function Read-Controls($h) {
         [pscustomobject]$data
     }
 }
+if ($DefinitionsOnly) { return }
 $dialog=Current-Dialog
 $title=[OptionsUI]::Text($dialog)
 if ($Action -in 'Open','Cancel') {
@@ -98,7 +102,10 @@ if ($Action -in 'Open','Cancel') {
     $label=if($open){'Options'}else{'Cancel'}
     if ($title -cne $expected) { throw "Unexpected dialog $title" }
     $fields=@(Read-Controls $dialog)
-    if ($open -and ($fields.text -cnotcontains 'CAFFE' -or $fields.text -cnotcontains 'YES')) { throw 'CAFFE baseline changed' }
+    if ($open) {
+        $labels=@($fields|Where-Object kind -eq 'STATIC')
+        if ($labels.text -cnotcontains $Base -or $labels.text -cnotcontains $Modified) { throw 'SOP baseline changed' }
+    }
     $buttons=@($fields|Where-Object {$_.enabled -and $_.kind -eq 'BUTTON' -and $_.text -ceq $label})
     if ($buttons.Count -ne 1 -or (Current-Dialog) -ne $dialog) { throw "Missing or ambiguous $label" }
     if (![OptionsUI]::PostMessage([IntPtr]$buttons[0].handle,245,[IntPtr]::Zero,[IntPtr]::Zero)) { throw 'Dialog request failed' }

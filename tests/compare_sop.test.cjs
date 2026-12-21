@@ -36,3 +36,12 @@ test('reject ambiguous bases, missing array entries and unrelated last-used sett
         assert.throws(()=>compare(k=>t[k],'base'));
     }
 });
+
+test('two exact saved names resolve independently of LAST USED', () => {
+    const t = fixture();
+    t.M_MEASUREMENT_CFG[0].cfg_name = 'other';
+    const result = compare(k=>t[k],'base',14,'other');
+    assert.deepEqual(result.differences,{});
+    assert.equal(result.other,'other');
+    assert.throws(()=>compare(k=>t[k],'base',14,'oth'));
+});
