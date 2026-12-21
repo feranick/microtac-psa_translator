@@ -148,6 +148,14 @@
   },
   "other_sources": [
     {
+      "source": "FLEX Measurement SOP Options",
+      "test": "U4",
+      "kind": "navigation",
+      "status": "observed",
+      "workflows": [],
+      "scope": "CAFFE dry dialog survey, Cancel and readback. See sop-options.md for grid limitations and offline comparison."
+    },
+    {
       "source": "FLEX desktop panels",
       "test": "U1",
       "kind": "navigation",

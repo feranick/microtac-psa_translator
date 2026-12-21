@@ -319,3 +319,22 @@ Windows PowerShell ran tests/desktop_guard.ps1 with the staged script as
 Local regression on the merged checkout passed 188 Python and six Node tests.
 Two Python skips were the Windows replay (run separately on the PSA PC)
 and the graphical viewer (no local display).
+
+## December 21 Measurement SOP Options
+
+[U4 catalog](sop-options.md). Same RDP desktop and installed build. O01
+verified CAFFE / YES. O02 opened Options, then the first reader failed on
+an extra accessibility child. O03 verified the screen. O04 identified simple
+child tabs. O05 surveyed nine pages. O06 added all seven lists of choices.
+O07 Cancel returned to CAFFE / YES. O08–O10 reopened, surveyed and canceled
+again. O11 closed the chooser and verified main enabled, Remote Control Active
+and No Setzero. No physical command, OK or save. Evidence O01–O11 in the
+operator's psa-commissioning directory. Compare O06 and O09 after excluding
+transient handles. All 202 control observations matched. Eight of nine PNGs
+matched byte for byte. Only the ID 1 highlight differed visually. The
+configuration copies before, after each Cancel and after closing matched
+byte for byte. Direct Windows file hashing was blocked by sharing while
+FLEX was open, so hashes were computed on the copies.
+Regression passed 192 Python tests and eight Node tests. The local Python
+run skipped Windows guard replay and the graphical viewer. The offline
+comparison found 109 fields and three differences. See U4 for scope.

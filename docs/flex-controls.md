@@ -92,8 +92,8 @@ copy of the matching executable with .NET 10 and a new output file.
 dotnet run --file tools/flex_events.cs -- /path/to/FLEXUserInterface.exe /tmp/flex-events.csv /tmp/flex-fields.csv
 ```
 
-Next capture SOP Options tabs and Cancel with an independently recorded
-settings baseline, then recall a record from a database copy and inventory
+[U4](sop-options.md) covers the available dry SOP Options tabs and Cancel.
+Next recall a record from a database copy and inventory
 its report, export and graph controls. Recheck navigation at another DPI
 and session. Exercise ambiguous targets and interrupted state changes in
 simulation. Keep actual feeder, laser, service, calibration, persistent

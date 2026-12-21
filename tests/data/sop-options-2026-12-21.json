@@ -1,0 +1,266 @@
+{
+  "date": "2026-12-21",
+  "flex": "12.2.0.0",
+  "scope": "U4. CAFFE dry display. Identifier values and local particle preset list redacted. Null Size % cells are blank.",
+  "settings": {
+    "Identifiers": {
+      "title": {
+        "value": null,
+        "enabled": true
+      },
+      "id1": {
+        "value": null,
+        "enabled": true
+      },
+      "id2": {
+        "value": null,
+        "enabled": true
+      },
+      "notes": {
+        "value": null,
+        "enabled": true
+      }
+    },
+    "Timing": {
+      "setzero": {
+        "value": "10",
+        "enabled": true
+      },
+      "run": {
+        "value": "40",
+        "enabled": true
+      },
+      "runs": {
+        "value": "1",
+        "enabled": true
+      },
+      "multi": {
+        "value": false,
+        "enabled": true
+      },
+      "scans": {
+        "value": "3",
+        "enabled": true
+      }
+    },
+    "Analysis/Particle Information": {
+      "preset": {
+        "value": "GLASS",
+        "enabled": true,
+        "choice_count": 17
+      },
+      "new_name": {
+        "value": "GLASS",
+        "enabled": true
+      },
+      "refractive_index": {
+        "value": "1.51",
+        "enabled": true
+      },
+      "transparency": {
+        "value": "Transparent",
+        "enabled": true,
+        "choices": [
+          "Absorbing",
+          "Transparent",
+          "Reflecting",
+          "Custom"
+        ]
+      },
+      "shape": {
+        "value": "Spherical",
+        "enabled": true,
+        "choices": [
+          "Spherical",
+          "Irregular"
+        ]
+      }
+    },
+    "Analysis/Analysis Options": {
+      "mode": {
+        "value": "SYNC",
+        "enabled": true,
+        "choices": [
+          "SYNC"
+        ]
+      },
+      "filter": {
+        "value": "Enabled Standard",
+        "enabled": true,
+        "choices": [
+          "Disabled",
+          "Enabled Standard",
+          "Enabled Broad"
+        ]
+      }
+    },
+    "Analysis/Advanced Analysis": {
+      "efficiency": {
+        "value": "0",
+        "enabled": true
+      },
+      "function": {
+        "value": "0",
+        "enabled": true
+      },
+      "spherical_gain": {
+        "value": "2",
+        "enabled": true
+      },
+      "other_gain": {
+        "value": "2",
+        "enabled": true
+      },
+      "minimum_drop": {
+        "value": "0",
+        "enabled": true
+      }
+    },
+    "Analysis/Sample Loading": {
+      "high": {
+        "value": "0",
+        "enabled": true
+      },
+      "low": {
+        "value": "0",
+        "enabled": true
+      },
+      "enable": {
+        "value": false,
+        "enabled": true
+      }
+    },
+    "Perspective": {
+      "progression": {
+        "value": "Standard",
+        "enabled": true,
+        "choices": [
+          "Standard",
+          "Geom 8 Root",
+          "Geom 4 Root",
+          "Geom 2 Root",
+          "Tyler Mesh",
+          "US Mesh"
+        ]
+      },
+      "distribution": {
+        "value": "Volume",
+        "enabled": true,
+        "choices": [
+          "Volume",
+          "Number",
+          "Area"
+        ]
+      },
+      "upper": {
+        "value": "1408",
+        "enabled": false
+      },
+      "lower": {
+        "value": "0.243",
+        "enabled": false
+      },
+      "residuals": {
+        "value": false,
+        "enabled": true
+      },
+      "grid_reference": {
+        "source": "reviewed O06 PNG",
+        "percentiles": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90,
+          95
+        ],
+        "size_percent": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "TurboSync": {
+      "dispersion_psi": {
+        "value": "0.0",
+        "enabled": true
+      },
+      "suction_psi": {
+        "value": "0.0",
+        "enabled": true
+      },
+      "dispersion_kpa": {
+        "value": "0",
+        "enabled": true
+      },
+      "suction_kpa": {
+        "value": "0",
+        "enabled": true
+      }
+    },
+    "Auxiliary": {
+      "calc1": {
+        "value": "",
+        "enabled": true
+      },
+      "calc2": {
+        "value": "",
+        "enabled": true
+      },
+      "calc3": {
+        "value": "",
+        "enabled": true
+      },
+      "tolerance": {
+        "value": "",
+        "enabled": true
+      },
+      "calc_count": {
+        "value": 0,
+        "enabled": true
+      },
+      "tolerance_count": {
+        "value": 0,
+        "enabled": true
+      }
+    }
+  },
+  "comparison": {
+    "control_count": 202,
+    "settings_changes": [],
+    "control_changes": [],
+    "images_for_review": [
+      "Identifiers"
+    ]
+  },
+  "saved_last_used": {
+    "compared": 109,
+    "differences": [
+      "identifiers.title",
+      "identifiers.sample1",
+      "identifiers.sample2"
+    ]
+  },
+  "options_cancel": [
+    "O07",
+    "O10"
+  ],
+  "configuration_identical": [
+    "baseline",
+    "first_cancel",
+    "second_cancel",
+    "chooser_closed"
+  ]
+}

@@ -305,3 +305,8 @@ Named SOP open/close, blocked and duplicate requests, Tools remote off/on and
 restored ping passed on the operator desktop. Review the modified CAFFE setup
 before coffee. Further inventory priorities are SOP Options, database recall
 and reports. Validate the desktop bridge independently before MCP exposure.
+
+**2026-12-21, U4.** [SOP Options](docs/sop-options.md) read and Cancel
+verified. Only three identifier differences found. CAFFE uses GLASS,
+transparent and spherical. Confirm those assumptions with the operator.
+Remaining work includes general grid readback and database recall controls.

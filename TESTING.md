@@ -6,7 +6,7 @@
 2026.12.19.5. The archive features in this checkout have not been deployed. [P2 passed](docs/commissioning.md#december-21-reconnection)
 after starting the saved pair. Recheck the link after each sign-in.
 
-[Desktop U1–U3](docs/flex-controls.md) passed on the dry display. Remote Control was restored and pinged. CAFFE still read User Modified YES. Verify settings before coffee.
+[Desktop U1–U3](docs/flex-controls.md) passed on the dry display. Remote Control was restored and pinged. CAFFE still read User Modified YES. The [U4 comparison](docs/sop-options.md) found only three identifier changes. Confirm the saved GLASS optical preset before coffee.
 
 [Direct MDB retrieval and CSV matching](docs/mdb.md) work offline on local copies. The 70-entry mapping still needs paired reports.
 
@@ -73,6 +73,7 @@ Track desktop discovery, action tests and gaps in the [FLEX control inventory](d
 | U1 | Bench | Capture each [navigation panel](docs/flex-controls.md). Compare image, Windows controls and accessibility links. | Recognize the destination. Keep hidden and grayed items separate. No instrument actions. |
 | U2 | Bench | From Sample Measurement open Measurement SOP twice, then close twice. | Exactly one open and close. Verify parent state, Base SOP, modified flag and no duplicate actions. |
 | U3 | Bench | Test rejection under a dialog, then on, off, off, on in Tools with no other client. Return to measurement. | Require agreement of link and indicator, two state changes, no duplicate toggle and K after restoration. |
+| U4 | Bench | [Survey Options](docs/sop-options.md), Cancel, compare saved CAFFE and LAST USED, reopen and repeat. | All nine pages readable with reviewed grids. No settings differences across reopen. Verify database bytes, chooser flags, active remote and idle display. |
 | R0 | Remote | Check the idle live display, Remote Control Active, COM4/COM5 at 115200 8N1, CR LF, no other client. Send one ping on COM5. | Only K, about two seconds. This checks the link only. |
 | R1 | Remote | With a known result displayed, capture 701 and compare to FLEX's loading factor. | Same value at display precision. Record actual framing and units. |
 | R2 | Remote | Capture 702, 703 and 704 separately. Match each against labeled summary rows on two different results. | Unambiguous statistic, units and rounding for each selector. |
