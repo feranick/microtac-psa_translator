@@ -2,7 +2,7 @@
   "schema": 3,
   "model": "Sync",
   "flex": "12.2.0",
-  "date": "2026-12-18",
+  "date": "2026-12-21",
   "source": "flex_remote_control.md",
   "evidence": "commissioning.md",
   "plan": "../TESTING.md",
@@ -138,7 +138,39 @@
     {"bytes":"7","argument":"","name":"channel_distribution","test":"R4","status":"observed","expected":"K + data","observed":{"reply":"K","seconds":2.001,"fields":150},"label":"708","tx_hex":"37 08"},
     {"bytes":"7","argument":"","name":"zeta","test":"R4","status":"inapplicable","expected":"K + data","observed":null,"label":"709","tx_hex":"37 09"}
   ],
+  "desktop": {
+    "inventory": "flex-controls.csv",
+    "candidates": "flex-events.csv",
+    "fields": "flex-fields.csv",
+    "evidence": "../tests/data/commissioning-2026-12-21.json",
+    "guide": "flex-controls.md",
+    "commissioning_only": true
+  },
   "other_sources": [
+    {
+      "source": "FLEX desktop panels",
+      "test": "U1",
+      "kind": "navigation",
+      "status": "observed",
+      "workflows": [],
+      "scope": "tools/flex_desktop.ps1 on one reviewed layout. Inspect, Application, Measurement, TurboPanel and Tools."
+    },
+    {
+      "source": "Measurement SOP dialog",
+      "test": "U2",
+      "kind": "navigation",
+      "status": "observed",
+      "workflows": [],
+      "scope": "Commissioning OpenSop and CloseSop with native readback. No SOP selection."
+    },
+    {
+      "source": "Tools Remote Control link",
+      "test": "U3",
+      "kind": "write",
+      "status": "observed",
+      "workflows": [],
+      "scope": "RemoteOn and RemoteOff require an idle operator-approved session. Verify link text and display label. No serial R."
+    },
     {
       "source": "Estimated modes of calculated standard distribution",
       "test": "R12",

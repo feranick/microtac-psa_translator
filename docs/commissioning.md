@@ -286,3 +286,36 @@ psat to FLEX. In that same desktop, running
 Temporary interactive launch tasks were removed. Autostart remains off.
 Port presence alone does not establish a working connection. Repeat P2
 with FLEX closed before R0. No physical port was opened by the pilot.
+
+## December 21 desktop commissioning
+
+U1–U3, installed psat 2026.12.19.5, FLEX 12.2.0.0, operator RDP desktop.
+[Inventory and reproduction](flex-controls.md) and [sanitized evidence](../tests/data/commissioning-2026-12-21.json).
+Raw D01–D30 evidence is in the PSA user's psa-commissioning directory,
+including .before, .err and panel captures where applicable. Preliminary
+psat-uia-1221*.json files are in the user home. 1221d identifies native
+captions. 1221h distinguishes MSAA child links. Temporary launch tasks removed.
+The installed and archived executable hashes agreed. No installation,
+measurement, background, local-control override or physical action.
+
+| Evidence | Observation |
+|---|---|
+| R0 | Before desktop testing the installed pilot sent ASCII 1 on COM5 and received K in 2.003 s. |
+| D01–D07 | Already open. CAFFE and User Modified YES. Duplicate OpenSop sent nothing. Close restored the main window. D04 refused an ambiguous link. D05 captured the panel. Keeping the COM link in a wrapper prevented pipeline enumeration. D06 opened Measurement SOP by name and both fields matched. D07 closed it. |
+| D08–D10 | Missing reference refused. Tools opened but the initial marker expected Enable while the active link actually said Disable. Confirmed by D10. |
+| D11–D14 | On, off, off, on. Only D12 and D14 invoked the link. Both indicators agreed throughout. Post-restore ASCII 1 returned K in 2.001 s. No ping while disabled. |
+| D15–D19 | Application and TurboSync panels opened. Initial exact marker tests failed. D16/D18 confirmed Open Database for Recall and Dry Feeder HOME. Neither link was invoked. D19 returned to Sample Measurement. |
+| D20–D23 | Second named open confirmed CAFFE and YES. RemoteOn refused with the dialog open. Close enabled the parent. Duplicate close sent nothing. |
+| D24–D27 | Destination checks passed for Application, TurboSync Control and Tools. RemoteOn again sent nothing. |
+| D28–D30 | 805-pixel guard refused after a one-pixel desktop height change. D29 independently confirmed 804 with identical bottom layout. D30 verified exact bottom-aligned strip and returned to Sample Measurement with Remote Control active and No Setzero. |
+
+These are standalone pilot results. The dialog was open at entry and closed
+at exit. Confirm the modified setup before a supervised background or run.
+
+The offline metadata audit found 3,275 typed fields and 1,407 candidate
+event handlers. See the [coverage limits](flex-controls.md#remaining-coverage).
+Windows PowerShell ran tests/desktop_guard.ps1 with the staged script as
+-Source. All nine simulated decisions passed without interacting with FLEX.
+Local regression on the merged checkout passed 188 Python and six Node tests.
+Two Python skips were the Windows replay (run separately on the PSA PC)
+and the graphical viewer (no local display).

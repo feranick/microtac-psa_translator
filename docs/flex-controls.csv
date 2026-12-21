@@ -1,0 +1,108 @@
+screen,group,label,exposure,desktop_test,case,evidence
+Navigation,Panel,Application,visible,selected,U1,D16
+Navigation,Panel,Sample Measurement,visible,selected,U1,D19
+Navigation,Panel,TurboSync Control,visible,selected,U1,D18
+Navigation,Panel,Tools,visible,selected,U1,D10
+Application,Database,Open Database for Recall,visible,inventory,U1,D16
+Application,Database,Change Database,visible,inventory,U1,D16
+Application,Database,Create New Database,visible,inventory,U1,D16
+Application,Open Analyzer,Sync Analyzer,tree only,inventory,U1,D16
+Application,Open Analyzer,S3500 Series Analyzer,tree only,inventory,U1,D16
+Application,Open Analyzer,Wave DLS Analyzer,tree only,inventory,U1,D16
+Application,Application,Exit,visible,inventory,U1,D16
+Application,Application,Help,visible,inventory,U1,D16
+Application,Application,About,visible,inventory,U1,D16
+Application,Application,Log Off User,tree only,inventory,U1,D16
+Application,Application,Change Password,tree only,inventory,U1,D16
+Application,Application,Window Menu,tree only,inventory,U1,D16
+Application,Configuration,Configure Data View,visible,inventory,U1,D16
+Application,Configuration,Hardware Configuration,tree only,inventory,U1,D16
+Application,Security,Security Administration,tree only,inventory,U1,D16
+Application,Security,Administrator Login,tree only,inventory,U1,D16
+Application,Security,Show User Permissions,tree only,inventory,U1,D16
+Application,Security,Show Event Logs,tree only,inventory,U1,D16
+Sample Measurement,Measure,Setzero,visible,inventory,U1,D05
+Sample Measurement,Measure,Auto-Sequence,visible,inventory,U1,D05
+Sample Measurement,SOP,Measurement SOP,visible,opened,U2,D06 D20
+Sample Measurement,SOP,Edit Identifiers,visible,inventory,U1,D05
+Sample Measurement,SOP,Remote Schedule Setup,visible,inventory,U1,D05
+Sample Measurement,SOP,Show SOP,visible,inventory,U1,D05
+Sample Measurement,SOP,Zeta Info,tree only,inventory,U1,D05
+Sample Measurement,Options,Export Measurement File,visible,inventory,U1,D05
+Sample Measurement,Options,Save Option,visible,inventory,U1,D05
+Sample Measurement,Options,Enable Auto-Align Laser,visible,inventory,U1,D05
+Sample Measurement,Options,Auto-Export to File,visible,inventory,U1,D05
+Sample Measurement,Options,Auto-Print Reports,visible,inventory,U1,D05
+Sample Measurement,Options,Print Average Only,visible,inventory,U1,D05
+Measurement SOP,Current SOP,Base SOP,visible,read,U2,D01 D06 D20
+Measurement SOP,Current SOP,User Modified,visible,read,U2,D01 D06 D20
+Measurement SOP,Dialog,Options,visible,inventory,U2,1221d
+Measurement SOP,Dialog,SOP Name to Save or Delete,visible,inventory,U2,1221d
+Measurement SOP,Dialog,Select Saved SOP,visible,inventory,U2,1221d
+Measurement SOP,Dialog,Close,visible,closed,U2,D03 D07 D22
+Measurement SOP,Dialog,Upper left icon,unlabeled,inventory,U2,1221d
+Measurement SOP,Dialog,Upper right icon,unlabeled,inventory,U2,1221d
+Measurement SOP,Dialog,Lower left icon,unlabeled,inventory,U2,1221d
+Measurement SOP,Dialog,Lower right icon,unlabeled,inventory,U2,1221d
+TurboSync Control,Dry feeder,Dry Feeder HOME,visible,inventory,U1,D18
+TurboSync Control,Dry feeder,Dry Feeder Stop,visible,inventory,U1,D18
+TurboSync Control,Dry feeder,Dry Feeder Start,visible,inventory,U1,D18
+TurboSync Control,Dry feeder,Dry Feeder Auto-Clean,visible,inventory,U1,D18
+TurboSync Control,Dry feeder,Enable TurboSync Auto-Clean,visible,inventory,U1,D18
+Tools,Tools,Auto-Export Setup,visible,inventory,U1,D10
+Tools,Tools,Load Data Tolerance File,visible,inventory,U1,D10
+Tools,Tools,User Defined Edges,visible,inventory,U1,D10
+Tools,Tools,Reports,visible,inventory,U1,D10
+Tools,Tools,Help,visible,inventory,U1,D10
+Tools,Tools,Retrieve Image From File,visible,inventory,U1,D10
+Tools,Tools,Image System Configure,visible,inventory,U1,D10
+Tools,Tools,Open Manual Data Entry Dialog,grayed,inventory,U1,D10
+Tools,Tools,Sediments,grayed,inventory,U1,D10
+Tools,Tools,User Defined Calculations,grayed,inventory,U1,D10
+Tools,Tools,Auto-Titrator,tree only,inventory,U1,D10
+Tools,Tools,Molecular Weight,tree only,inventory,U1,D10
+Tools,Tools,Export Gauss File,tree only,inventory,U1,D10
+Tools,Tools,Display MPS Data,tree only,inventory,U1,D10
+Tools,Tools,Display Zeta Sign Data,tree only,inventory,U1,D10
+Tools,Tools,Tromp Worksheet,tree only,inventory,U1,D10
+Tools,Service,Analyzer Status,collapsed,inventory,U1,D10
+Tools,Service,Display Calibration Data,collapsed,inventory,U1,D10
+Tools,Service,Uniform Calibration,collapsed,inventory,U1,D10
+Tools,Service,Utilities,collapsed,inventory,U1,D10
+Tools,Service,Auto-Align Laser,collapsed,inventory,U1,D10
+Tools,Service,Signal Monitor,collapsed,inventory,U1,D10
+Tools,Service,Enable Zeta Diagnostics,collapsed,inventory,U1,D10
+Tools,Service,Save Zeta Diagnostics,collapsed,inventory,U1,D10
+Tools,Service,Calibratre pH Probe,collapsed,inventory,U1,D10
+Tools,Service,Probe Check,collapsed,inventory,U1,D10
+Tools,Service,Set Loading Index Calibration Factor,collapsed,inventory,U1,D10
+Tools,Service,80nm (Nominal) Test,collapsed,inventory,U1,D10
+Tools,Service,Wave Q Focus Data,collapsed,inventory,U1,D10
+Tools,Service,Vacuum Pressure Monitor,collapsed,inventory,U1,D10
+Tools,Data Emulation,Create Data Emulation Factors,collapsed,inventory,U1,D10
+Tools,Data Emulation,View Data Emulation Factors,collapsed,inventory,U1,D10
+Tools,Data Emulation,Load Data Emulation Factors,collapsed,inventory,U1,D10
+Tools,Tools,Disable Remote Control,visible,switched,U3,D11 D12 D13 D14
+Tools,Tools,Enable Remote Control,visible,switched,U3,D11 D12 D13 D14
+Live display,Status,Remote Control Active,visible,read,U3,D11 D12 D13 D14
+Live display,Status,No Setzero,visible,read,U3,D11 D12 D13 D14
+Live display,Graph,Bar->Line,native,inventory,U1,D05
+Live display,Graph,Keep,native,inventory,U1,D05
+Live display,Graph,Restore Graph,native,inventory,U1,D05
+Live display,Graph,Retained,native,inventory,U1,D05
+Live display,Graph,Large->Small,native,inventory,U1,D05
+Live display,Graph,Distribution,native,inventory,U1,D05
+Live display,Graph,Progression,native,inventory,U1,D05
+Live display,Graph,%Passing,native,inventory,U1,D05
+Live display,Reports,Data Tol,tree only,inventory,U1,D05
+Live display,Reports,Meas Info,tree only,inventory,U1,D05
+Live display,Reports,SOP,tree only,inventory,U1,D05
+Live display,Reports,Security,tree only,inventory,U1,D05
+Main,Menu,System,tree only,inventory,U1,D05
+Main,Menu,Window,tree only,inventory,U1,D05
+Main,Menu,Close,tree only,inventory,U1,D05
+Main,Menu,Restore,tree only,inventory,U1,D05
+Main,Menu,Minimize,tree only,inventory,U1,D05
+Main,Window,Cascade,tree only,inventory,U1,D05
+Main,Window,Tile Horizontal,tree only,inventory,U1,D05
+Main,Window,Tile Verticle,tree only,inventory,U1,D05

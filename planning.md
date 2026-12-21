@@ -299,3 +299,9 @@ Still open: item 4 (`flex_link` imports pySerial at module level; optional). At 
 (`read_sops.ps1`, 2026.12.18.3); one live STOP during `display_result` (2026.12.19.3, F1 on the real SerialLoom
 link); R2 to R4 on a second identified result; C1 to C6 from a fresh chat; then phase 5, the facility, now that a
 facility session can reach the instrument.
+
+**2026-12-21, desktop U1–U3.** See [commissioning](docs/commissioning.md#december-21-desktop-commissioning).
+Named SOP open/close, blocked and duplicate requests, Tools remote off/on and
+restored ping passed on the operator desktop. Review the modified CAFFE setup
+before coffee. Further inventory priorities are SOP Options, database recall
+and reports. Validate the desktop bridge independently before MCP exposure.

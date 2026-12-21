@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-21",
+  "instrument": "Microtrac Sync",
+  "flex": "12.2.0.0",
+  "executable_sha256": "5644adbe619c2146c35141c46f1858dc1563eae112590c3abbefa42cf7bb1485",
+  "scope": "Interactive RDP pilot on the dry display. No acquisition or SOP change.",
+  "panel_inventory": {"D05":"Measurement","D10":"Tools","D16":"Application","D18":"TurboPanel","D29":"Tools"},
+  "verified_navigation": {"D19":"Measurement","D24":"Application","D25":"TurboPanel","D26":"Tools","D30":"Measurement"},
+  "postcondition_mismatch": {"D09":"Tools","D15":"Application","D17":"TurboPanel"},
+  "refused": {"D04":"no unique link","D08":"missing reference","D21":"modal dialog","D28":"panel height 804"},
+  "sop": {
+    "base": "CAFFE",
+    "modified": true,
+    "readback": ["D01","D02","D06","D20"],
+    "opened": ["D06","D20"],
+    "closed": ["D03","D07","D22"],
+    "no_op": ["D02","D23"]
+  },
+  "remote": [
+    {"id":"D11","time":"11:21:33","requested":true,"sent":false,"after":"Disable Remote Control","active_labels":1},
+    {"id":"D12","time":"11:21:57","requested":false,"sent":true,"after":"Enable Remote Control","active_labels":0},
+    {"id":"D13","time":"11:22:16","requested":false,"sent":false,"after":"Enable Remote Control","active_labels":0},
+    {"id":"D14","time":"11:22:34","requested":true,"sent":true,"after":"Disable Remote Control","active_labels":1},
+    {"id":"D27","time":"11:28:25","requested":true,"sent":false,"after":"Disable Remote Control","active_labels":1}
+  ],
+  "link": {"initial":{"reply":"K","elapsed_s":2.003},"restored":{"reply":"K","elapsed_s":2.001}},
+  "final": {"panel":"Measurement","sop_open":false,"active_labels":1,"no_setzero":true}
+}
