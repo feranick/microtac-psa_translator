@@ -53,6 +53,10 @@ class Instrument:
         command could go into the dialog. TEMPLATE: list them (UI Automation, the software's own API)."""
         return []
 
+    def database(self, study, stopped):
+        from .database import execute
+        return execute(study, stopped)
+
     def result(self, source: str | None, channels: bool) -> dict:
         from .exports import read_result
         return {"simulated": config.simulated(),
@@ -101,10 +105,13 @@ class ExportReader(Instrument):
         return answer
 
     def status(self) -> dict:
+        from .database import root
+        folder = root()
         available = config.export_dir().is_dir()
         from . import profile
         endpoint = profile.load()["display"]
         return {"reachable": None, "simulated": False, "exports_available": available,
+                "database_dir_available": bool(folder and folder.is_absolute() and folder.is_dir()),
                 "display_configured": bool(endpoint.get("port") and endpoint.get("serial")),
                 "sop_snapshot_available": config.sop_snapshot().is_file(),
                 "why": "Status checks configuration only. Analyzer readiness and FLEX dialog state unknown.",

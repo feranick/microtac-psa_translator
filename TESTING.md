@@ -1,11 +1,22 @@
 # Commissioning the Microtrac Sync with FLEX 12.2
 
-## Resume here after 2026-12-16
+## Resume here
 
-**Next live check — R2–R4 on a second completed measurement.** Only coffee record 27 had
-a timestamped export at the last check. The eight channel-only archives lack record IDs.
-The checkout is 2026.12.16.4. Windows still has 2026.12.16.1 installed. The newer wheel
-passed isolated simulator checks. No new run or SOP change is required to resume.
+**December 21, 2026.** SSH and interactive RDP worked. Windows has psat
+2026.12.19.5, newer than the 2026.12.17.2 checkout with local archive work.
+Do not deploy this checkout over the installed build. [P2 passed](docs/commissioning.md#december-21-reconnection)
+after starting the saved pair. Recheck the link after each sign-in.
+
+[Direct MDB retrieval and CSV matching](docs/mdb.md) work offline on local copies. The 70-entry mapping still needs paired reports.
+
+**Offline and saved results.** Run P1, R5 replay and R8 offline. Then try R9 on a saved
+measurement other than coffee record 27. No acquisition, SOP change, serial traffic
+or instrument operation is needed for R8–R9. See [archive findings](docs/commissioning.md#archive-audit).
+The eight channel-only CSVs are separate from the MDBs and lack record IDs.
+
+**Later display validation.** R2–R4 still need a second identified measurement.
+A recalled record may look identical in FLEX. Verify what the display reader actually
+returns before counting it as evidence. Keep hardware actions and writes out of remote testing.
 
 1. Reproduce the [coffee comparison](#setup-and-reads) offline. Review the
    [commissioning log](docs/commissioning.md) and [pilot observations](tests/data/commissioning-2026-12-16.json).
@@ -18,7 +29,7 @@ passed isolated simulator checks. No new run or SOP change is required to resume
    on the verified virtual endpoint. Capture 701–708, check the record again afterward,
    then run the offline comparison below. Check loading factor against the report and
    inspect 706 against populated Size Percent cells if available. Log any gaps.
-4. After an authorized installation and profile review, run C1–C5 in a fresh chat.
+4. After an authorized installation and profile review, run C1–C7 in a fresh chat. C6 checks plot retrieval. Defer C5 until serial reads are in scope.
    Check C4 with Measurement SOP open and C5 separately with dialogs closed.
    Keep writes disabled. A future supervised A2 must observe the same open port through
    completion. The earlier S reply alone cannot confirm a finished run.
@@ -63,6 +74,11 @@ and a fresh go-ahead for the specific action. A test case never grants permissio
 | R4 | Remote | Compare 708 with displayed tables and export on two records. Review 709 applicability separately. | Each field has an independently confirmed meaning or stays unresolved. Exclude zeta reads on Sync. |
 | R5 | Remote | Read a finished export, first as a summary and then with channels. Compare to record 27 on the saved coffee fixture. | IDs and time agree, D10/50/90 are 99.21/372.9/812.1 µm, three peaks and 50 channels. No inferred SOP from ID 2. |
 | R6 | Remote | Inspect the saved-SOP list and current SOP using fresh handles. Compare with FLEX. | Names match exactly, including CAFFE and COFFEE. Read base SOP and modified flag separately. A stale handle is an error. |
+| R8 | Offline | Run the MDB audit, Node tests and database_search on local copies. Retrieve a known run by hash. | Check label, local time, peaks, settings, native length and projection status against independent evidence. |
+| R12 | Offline | Compare [estimated peaks](docs/perspectives.md#peak-separation) with saved DAT and MDB peak arrays. | Check counts separately from shares, diameters and widths. Inspect tied corrections and preserve stored statistics. |
+| R11 | Offline | Run the [perspective audit](docs/perspectives.md) and retrieve both calculated plots over MCP. | Verify channel, passing and retained values separately from estimated percentiles. Original peaks and statistics must remain unchanged. |
+| R10 | Offline | Run [DAT comparison](docs/dat.md) against archive copies. Test hash refusal, missing IDs, repeated files and detector retrieval. | Require time and both detector arrays. Report calculation differences separately. Never merge by record number alone. |
+| R9 | Remote UI | In FLEX open a database copy and recall a completed record. Note database, record, time and units before and after. Compare the report with an existing matching CSV or a separate manual export if available. | Check MV/MA/MN, percentiles, peaks and channel boundaries at displayed precision. Use named result, never assume recall updates last_result. Log missing fields and whether re-export preserves acquisition time. Leave unmatched records open. |
 | R7 | Offline | Parse archived channel-only CSVs with `exports.parse_channel_table`. Check the order across horizontal blocks and compare the total with 100%. | Each has 50 valid rows. No fabricated ID, time, SOP or match to a live record. Refuse incomplete tables. |
 
 Stop the serial session on pending traffic, local control (L), D, N, E, timeout, unexpected
@@ -116,3 +132,4 @@ what an account can actually request.
 | C4 | Remote | With the desktop session and Measurement SOP open, ask “Which SOP is active and has it been edited?” Repeat with chooser closed and bridge offline. | `current_sop` agrees with both fields and includes the observation time. Unavailable reads report unknown. No fallback to saved names or sample ID. |
 | C5 | Remote | With R0 prerequisites and verified profile, ask for all channels from the idle display. Compare with R1–R4. Test wrong endpoint and local control offline. | `display_result` gives 50 rows, read interval and null record. Refuse mixed C4/C5 requests. Never retry or clear local control. |
 | C6 | Remote | In a fresh chat ask for the last export's size distribution as a plot. | The chat offers the result's `plot_file`, fetches it with `get_file` and shows the page exactly as returned (an artifact), with no plot of its own and nothing changed; the page names the export and record. |
+| C7 | Offline | In a fresh installed chat search two archives by sample and date, page results and retrieve one run. Repeat with a stale hash. | Confirm local time, identifiers, peak values, settings and plot via get_file. A stale hash fails. A facility user cannot search. |

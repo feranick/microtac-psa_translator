@@ -22,7 +22,7 @@ from lab_translator import requests as R
 from lab_translator.lifecycle import Lifecycle
 from lab_translator.lock import InstrumentLock
 
-from . import __version__, config, profile, studies as S       # instrument: imported in run() (the MCP server and the session
+from . import __version__, config, database, profile, studies as S       # instrument: imported in run() (the MCP server and the session
 #                                                  import this module for LIFE: they must start without it)
 
 LIFE = Lifecycle("psat")
@@ -65,7 +65,16 @@ def _diagnostics(inst, study, stopped) -> dict:
     return {"snapshot": inst.snapshot(), "dialogs": inst.dialogs()}
 
 
-KIND_RUNNERS = {"wait": _wait, "move": _move, "diagnostics": _diagnostics,
+def _database(inst, study, stopped):
+    from .plot import with_plot
+    result = inst.database(study, stopped)
+    if study["kind"] == "database_result" or "perspective" in study:
+        return with_plot(result, study.get("channels", False))
+    return result
+
+
+KIND_RUNNERS = {**dict.fromkeys(database.KINDS, _database),
+                "wait": _wait, "move": _move, "diagnostics": _diagnostics,
                 "display_result": _display_result,
                 "last_result": _result, "result": _result, "list_sops": _list_sops, "current_sop": _current_sop}
 

@@ -1,0 +1,424 @@
+[
+  {
+    "title": "Example ground coffee",
+    "sample_id_1": "ground coffee",
+    "sample_id_2": "Example",
+    "acquired_local": "2026-12-16T12:41",
+    "peaks": [
+      {
+        "diameter_um": 793.8,
+        "volume_pct": 21.7,
+        "width": 348.2
+      },
+      {
+        "diameter_um": 378.8,
+        "volume_pct": 53.9,
+        "width": 200.4
+      },
+      {
+        "diameter_um": 109.4,
+        "volume_pct": 24.4,
+        "width": 83.96
+      }
+    ],
+    "run_data_id": 27,
+    "measure_num": 27,
+    "run_number": 1,
+    "is_average": false,
+    "summary_um": {
+      "MV": 412.7,
+      "MN": 67.14,
+      "MA": 223.0,
+      "SD": 283.3
+    },
+    "settings": {
+      "run_time_s": 40,
+      "setzero_time_s": 10,
+      "number_of_runs": 1
+    },
+    "saved_sop": "Simulated coffee",
+    "particle": "coffee",
+    "application": "wet",
+    "carrier": "WATER",
+    "user_modified": 0,
+    "array_length": 72,
+    "std_volume_pct": [
+      1.34,
+      2.37,
+      5.35,
+      6.48,
+      6.16,
+      7.35,
+      11.13,
+      14.7,
+      10.67,
+      4.91,
+      2.6,
+      2.5,
+      3.63,
+      5.01,
+      4.67,
+      3.24,
+      2.23,
+      1.77,
+      1.52,
+      1.2,
+      0.78,
+      0.39,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "display": {
+      "status": "simulated",
+      "channels": [
+        {
+          "size_um": 1408.0,
+          "channel_pct": 1.34,
+          "passing_pct": 100.0
+        },
+        {
+          "size_um": 1184.0,
+          "channel_pct": 2.37,
+          "passing_pct": 98.66
+        },
+        {
+          "size_um": 995.6,
+          "channel_pct": 5.35,
+          "passing_pct": 96.29
+        },
+        {
+          "size_um": 837.2,
+          "channel_pct": 6.48,
+          "passing_pct": 90.94
+        },
+        {
+          "size_um": 704.0,
+          "channel_pct": 6.16,
+          "passing_pct": 84.46
+        },
+        {
+          "size_um": 592.0,
+          "channel_pct": 7.35,
+          "passing_pct": 78.3
+        },
+        {
+          "size_um": 497.8,
+          "channel_pct": 11.13,
+          "passing_pct": 70.95
+        },
+        {
+          "size_um": 418.6,
+          "channel_pct": 14.7,
+          "passing_pct": 59.82
+        },
+        {
+          "size_um": 352.0,
+          "channel_pct": 10.67,
+          "passing_pct": 45.12
+        },
+        {
+          "size_um": 296.0,
+          "channel_pct": 4.91,
+          "passing_pct": 34.45
+        },
+        {
+          "size_um": 248.9,
+          "channel_pct": 2.6,
+          "passing_pct": 29.54
+        },
+        {
+          "size_um": 209.3,
+          "channel_pct": 2.5,
+          "passing_pct": 26.94
+        },
+        {
+          "size_um": 176.0,
+          "channel_pct": 3.63,
+          "passing_pct": 24.44
+        },
+        {
+          "size_um": 148.0,
+          "channel_pct": 5.01,
+          "passing_pct": 20.81
+        },
+        {
+          "size_um": 124.5,
+          "channel_pct": 4.67,
+          "passing_pct": 15.8
+        },
+        {
+          "size_um": 104.7,
+          "channel_pct": 3.24,
+          "passing_pct": 11.13
+        },
+        {
+          "size_um": 88.0,
+          "channel_pct": 2.23,
+          "passing_pct": 7.89
+        },
+        {
+          "size_um": 74.0,
+          "channel_pct": 1.77,
+          "passing_pct": 5.66
+        },
+        {
+          "size_um": 62.23,
+          "channel_pct": 1.52,
+          "passing_pct": 3.89
+        },
+        {
+          "size_um": 52.33,
+          "channel_pct": 1.2,
+          "passing_pct": 2.37
+        },
+        {
+          "size_um": 44.0,
+          "channel_pct": 0.78,
+          "passing_pct": 1.17
+        },
+        {
+          "size_um": 37.0,
+          "channel_pct": 0.39,
+          "passing_pct": 0.39
+        },
+        {
+          "size_um": 31.11,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 26.16,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 22.0,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 18.5,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 15.56,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 13.08,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 11.0,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 9.25,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 7.78,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 6.54,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 5.5,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 4.62,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 3.89,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 3.27,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 2.75,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 2.312,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 1.945,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 1.635,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 1.375,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 1.156,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 0.972,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 0.818,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 0.688,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 0.578,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 0.486,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 0.409,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 0.344,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        },
+        {
+          "size_um": 0.289,
+          "channel_pct": 0.0,
+          "passing_pct": 0.0
+        }
+      ]
+    },
+    "percentiles": [
+      {
+        "pct": 10,
+        "size_um": 99.21
+      },
+      {
+        "pct": 20,
+        "size_um": 143.5
+      },
+      {
+        "pct": 30,
+        "size_um": 254.1
+      },
+      {
+        "pct": 40,
+        "size_um": 327.1
+      },
+      {
+        "pct": 50,
+        "size_um": 372.9
+      },
+      {
+        "pct": 60,
+        "size_um": 419.0
+      },
+      {
+        "pct": 70,
+        "size_um": 488.2
+      },
+      {
+        "pct": 80,
+        "size_um": 617.8
+      },
+      {
+        "pct": 90,
+        "size_um": 812.1
+      },
+      {
+        "pct": 95,
+        "size_um": 941.1
+      }
+    ],
+    "perspective": {
+      "upper_edge": 1408,
+      "lower_edge": 0.243,
+      "progression_id": 0,
+      "distribution_id": 0,
+      "pass_retain_option": 0
+    }
+  }
+]

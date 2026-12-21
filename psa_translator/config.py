@@ -5,6 +5,7 @@
 | PSAT_MODE | instrument, or sim (the simulated instrument: any computer, no instrument) | instrument |
 | PSAT_HOME | the profile, the lock (single mode) | ~/psat |
 | PSAT_OUT | the request folders; the simulator's state (sim_*) | ~/psat_runs |
+| PSAT_DATABASE_DIR | Absolute directory of local FLEX MDB copies | unset |
 | PSAT_EXPORT_DIR | FLEX CSV directory, instrument mode only | FLEX 12.2.0 ExportData |
 | PSAT_SOP_SNAPSHOT | saved chooser JSON, instrument mode only | PSAT_HOME/flex-sop-combos.json |
 | PSAT_PROFILE | the machine profile (a person reviews it) | $HOME/profile.json; on a facility PC, the facility's |

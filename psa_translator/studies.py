@@ -8,19 +8,19 @@ from __future__ import annotations
 import math
 import re
 
-from . import config
+from . import config, database
 
 SIM_ONLY = ("wait", "move")
 EXPORT_KINDS = ("last_result", "result")
 # ExportData includes other users' records. No per-user provenance is available yet.
-ADMIN_KINDS = ("diagnostics", "list_sops", "current_sop", "display_result") + EXPORT_KINDS
+ADMIN_KINDS = ("diagnostics", "list_sops", "current_sop", "display_result") + EXPORT_KINDS + database.KINDS
 KINDS = SIM_ONLY + ADMIN_KINDS
 DEFAULT_KINDS = ("wait",)                   # what a facility user may run until an admin allows more
 GO_AHEAD_KINDS = ("move",)                  # a person allows these first, at the PC (or in the chat if allowed)
 # What a chat gets of the results (labt's compact): lists over 30 items cut to 30 evenly spaced ones, unless named here
 # (tables: every row counts), by key ("table") or dotted path ("results.*.peaks"); CUT_IN_CHAT "series" cuts only
 # lists of numbers, of rows of numbers or of records of numbers, whatever their names (instront 2026.12.12).
-WHOLE_IN_CHAT = ("channels", "peaks", "sops")
+WHOLE_IN_CHAT = ("channels", "peaks", "sops", "std_volume_pct", "setzero_flux", "run_flux", "standard_edges_um", "skipped_databases")
 CUT_IN_CHAT = "all"
 # A line of this instrument's own after labt's reporting note, in every `instrument` and `study_status` answer
 # (labt 2026.12.16.1: chats linked values of their own accord despite the instructions; the note travels with them).
@@ -43,6 +43,35 @@ FORMAT = {
                    "source": "exact filename returned by last_result, without folders",
                    "channels": "optional boolean, default false. Include all 50 size rows in µm and percent",
                    "example": {"kind": "result", "source": "MTData_16_12_2026_12_41_15.csv", "channels": True}},
+        "dat_search": {
+            "what": "Find dry Sync DAT exports. Each file is a snapshot. Repeated acquisitions are possible.",
+            "match": "optional text in filename, title, sample IDs, particle or SOP",
+            "from_date": "optional YYYY-MM-DD inclusive", "to_date": "optional YYYY-MM-DD inclusive",
+            "offset": "continue with next_offset", "limit": "1 to 25, default 10",
+            "example": {"kind": "dat_search"}},
+        "dat_result": {
+            "what": "Read diagnostics, graphic statistics, peaks, settings and percentiles from one DAT.",
+            "source": "exact DAT basename from dat_search", "sha256": "digest from the same match",
+            "channels": "optional boolean for 72 native volume values and 50 standard edges",
+            "perspective": "optional volume, area or number on standard 72-entry data. Includes estimated_peaks and plot. Set channels=true for table.",
+            "detectors": "optional boolean for both 87-value detector arrays",
+            "example": {"kind": "dat_result", "source": "Example.DAT", "sha256": "use dat_search digest"}},
+        "database_search": {
+            "what": "Search archived FLEX MDBs newest acquisition first. Check search_complete and skipped_databases.",
+            "match": "optional case-insensitive substring in database, title, sample IDs, SOP, particle or carrier",
+            "application": "optional wet or dry",
+            "database": "optional exact MDB basename", "from_date": "optional YYYY-MM-DD inclusive local",
+            "to_date": "optional YYYY-MM-DD inclusive local", "limit": "1 to 25, default 10",
+            "offset": "start at 0, continue with next_offset",
+            "example": {"kind": "database_search", "match": "coffee"}},
+        "database_result": {
+            "what": "Read one archived run. Use all three identity fields from one database_search match.",
+            "database": "exact MDB basename", "run_data_id": "positive integer", "sha256": "snapshot digest",
+            "perspective": "optional volume, area or number on standard 72-entry data. Includes estimated_peaks and plot. Set channels=true for table.",
+            "detectors": "optional boolean. Include archived setzero and run flux arrays when available",
+            "channels": "optional boolean. Include native volume and reconstructed passing rows when supported.",
+            "example": {"kind": "database_result", "database": "Example.MDB", "run_data_id": 27,
+                        "sha256": "replace with sha256 from database_search", "channels": True}},
         "list_sops": {"what": "Search a saved FLEX chooser snapshot. Current SOP and live list unknown.",
                       "match": "optional case-insensitive substring. Omit for all saved names",
                       "example": {"kind": "list_sops", "match": "coffee"}},
@@ -84,6 +113,17 @@ def describe(kind: str | None = None, allowed_kinds=None) -> dict:
             extra["unknown_kinds"] = unknown
     else:
         kinds_out = {k: all_kinds[k] for k in avail}
+    if config.simulated() and "database_result" in kinds_out:
+        import hashlib
+        example = kinds_out["database_result"]["example"]
+        digest = hashlib.sha256((database.root() / "database.json").read_bytes()).hexdigest()
+        kinds_out = {**kinds_out, "database_result": {**kinds_out["database_result"],
+                                                     "example": {**example, "sha256": digest}}}
+    if config.simulated() and "dat_result" in kinds_out:
+        import hashlib
+        from . import dat
+        example = {**kinds_out["dat_result"]["example"], "sha256": hashlib.sha256(dat.example()).hexdigest()}
+        kinds_out = {**kinds_out, "dat_result": {**kinds_out["dat_result"], "example": example}}
     conventions = FORMAT["conventions"]
     if any(k in avail for k in EXPORT_KINDS):
         conventions += (" Export studies return source, sha256, record, acquired_local, sample IDs, summary, "
@@ -103,6 +143,8 @@ def estimate_s(study: dict) -> float:
         return 25.0
     if k == "display_result":
         return 30.0
+    if k in database.KINDS:
+        return 10.0
     if k in ADMIN_KINDS:
         return 1.0
     return 0.0
@@ -131,6 +173,8 @@ def check(name: str, study, prof: dict) -> list[str]:
             errors.append(f"{name}: to_mm: a finite number (mm)")
         elif abs(to) > lim["move_max_mm"]:
             errors.append(f"{name}: to_mm {to:g} is beyond {lim['move_max_mm']:g} mm (the profile's move_max_mm)")
+    if k in database.KINDS:
+        return [f"{name}: {msg}" for msg in database.check(study)]
     if k == "list_sops":
         keys = {"kind", "match"}
         if not isinstance(study.get("match", ""), str) or len(study.get("match", "")) > 128:

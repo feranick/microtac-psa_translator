@@ -105,7 +105,7 @@ def test_export_only_backend(tmp_path, monkeypatch):
     (tmp_path / SOURCE).write_bytes(DATA)
     fmt = api.study_format()
     assert set(fmt["format"]["kinds"]) == {"diagnostics", "last_result", "result", "list_sops",
-                                           "current_sop", "display_result"}
+                                           "current_sop", "display_result", "database_search", "database_result", "dat_search", "dat_result"}
     assert not fmt["go_ahead_kinds"] and api.instrument()["instrument"]["reachable"] is None
     assert not api.validate_request({"m": {"kind": "move", "to_mm": 1}})["ok"]
     assert api.run_studies(LATEST, inline=True)["state"] == "refused"
@@ -119,12 +119,12 @@ def test_shared_directory_is_admin_only(monkeypatch):
     FAC.init()
     FAC.clear_cache()
     policy, _ = FAC.load_policy()
-    restricted = ["last_result", "result", "current_sop", "display_result"]
+    restricted = ["database_search", "database_result", "dat_search", "dat_result", "last_result", "result", "current_sop", "display_result"]
     policy["users"][current_user()] = {"allowed": True, "kinds": restricted}
     FAC.save_policy(policy, "test")
     monkeypatch.setenv("PSAT_ACCESS", "user")
     FAC.clear_cache()
     assert not set(restricted).intersection(api.study_format()["format"]["kinds"])
-    for kind in ("current_sop", "display_result"):
+    for kind in ("current_sop", "display_result", "database_search", "dat_search"):
         assert not api.run_studies({"probe": {"kind": kind}})["started"]
     assert not api.run_studies(LATEST)["started"]

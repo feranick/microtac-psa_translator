@@ -210,3 +210,38 @@ earlier NO and the time of each check. `current_sop` uses the open desktop choos
 simulator checks. Eight archived channel tables passed offline parsing without record IDs.
 Next compare a second identified result under the same display configuration (R2–R4),
 then check the installed workflows and fresh chat (C1–C5). Keep writes disabled.
+
+**2026-12-18, remote commissioning.** See [resume checklist](TESTING.md#resume-here).
+Source 2026.12.17.2 includes plot retrieval and the export viewer. Windows inventory
+pending connectivity. R8 found two native array lengths. Next verify R9 by manual
+recall and export comparison, then R2–R4 when display access is available. C1–C6
+remain installed acceptance checks. No new measurement required.
+
+**December 18, direct retrieval.** [Offline reader and evidence](docs/mdb.md).
+Next obtain paired 70-entry examples, resolve the 0.01-point discrepancy and
+check the recalled record against its database and time. No new run needed.
+
+**December 18, CLI and MCP archive studies.** database_search and database_result
+passed [offline checks](docs/commissioning.md#december-18-offline-database-studies).
+For deployment ensure Node and the MDB reader are available to the server account.
+Next check C7 on the installed build, R9 in FLEX and the outstanding 70-entry mapping.
+
+**December 18, legacy grid.** [Archive tests](docs/mdb.md#how-much-of-the-legacy-grid-is-verified)
+support wet 64 and dry 50 nominal channels from 70 values. Still need paired
+legacy exports for exact labels and tails. Verify stored versus displayed
+perspective during R9. Keep cohort-derived hardware labels separate.
+
+**December 18, DAT recovery.** See [R10](docs/dat.md). Four matched exports
+have different calculation perspectives. Preserve these alongside the MDB
+results. If a newer archive becomes available, recheck the nine unmatched
+acquisitions using both detector traces before inferring that records were lost.
+
+**December 18, calculated perspectives.** [R11](docs/perspectives.md) reproduces
+all available Number and Area channel tables. Test independent examples with
+fine tails and tied corrections. Percentile interpolation remains approximate.
+Peak decomposition remains open.
+
+**December 18, calculated peaks.** [R12](docs/perspectives.md#peak-separation)
+adds estimated peaks for all three calculated bases. Check independent records
+near the 0.20-point rise and 1% tail thresholds, ambiguous corrections, and
+additional four- or five-mode distributions. Width interpolation remains approximate.

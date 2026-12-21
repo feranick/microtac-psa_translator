@@ -2,7 +2,7 @@
 
 ## 2026-12-16: installation and virtual link
 
-See [where to resume](../TESTING.md#resume-here-after-2026-12-16) and the
+See [where to resume](../TESTING.md#resume-here) and the
 [recorded observations](../tests/data/commissioning-2026-12-16.json).
 Connection details and device identifiers are kept locally.
 
@@ -173,3 +173,102 @@ The installed psat is still 2026.12.16.1. The staged wheel was extracted into a 
 directory for simulation. Test installed workflows and fresh chat separately. Only one
 timestamped MTData CSV was present. A second independently identified live comparison and
 a populated Size Percent example remain open.
+
+## Archive audit
+
+December 18, 2026, source dcde241. SSH timed out before the banner on three attempts.
+RDP TCP connection timed out as well. Windows package versions and FLEX state remain
+unconfirmed. No commands reached FLEX. Offline record 27 replay matched MV, MA, MN,
+percentiles, peaks and 50 channels. Loading factor and Size Percent remain unchecked.
+
+R8 on local copies found 14 MDB files, 12 with R_S3_CALC rows. All 406 rows had
+finite std_ma, std_mn and std_mv. Joining std_vol_id to R_ARRAY_ITEM.array_id gave
+390 arrays of length 72 and 16 of length 70. All totals were within 0.001 of 100.
+These are calculation rows, potentially including averages or deleted records.
+Do not truncate to 50 or assume bin order. For R9 compare one record per layout
+with FLEX, matching run_data_id to R_GENERAL_DATA and checking item_id order,
+bin edges, units and rounding. A database ID alone cannot establish the UI record.
+
+To reproduce from the repo with Node 24 and a directory of local copies, set
+MDB_DIR to its absolute path. The audit prints aggregate counts only.
+
+```sh
+deps=$(mktemp -d)
+npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund mdb-reader@3.2.2
+NODE_PATH="$deps/node_modules" node tools/audit_mdb.cjs "$MDB_DIR"
+```
+
+### R8 follow-up
+
+[Direct retrieval and mapping](mdb.md) now covers all 406 rows and compares
+standard passing tables against eight archived exports. The earlier instruction
+against blind truncation still applies. R9 remains open for UI verification.
+
+### December 18, offline database studies
+
+R8 passed in the local development checkout. In 31 PDF comparisons matched
+by run ID and three means, the acquisition minute, peak triples, run duration,
+set-zero duration and run count agreed in all 31. Title, IDs and SOP strings
+were present in extracted report text. Raw configuration codes were not
+independently decoded. An acquire_time field disagreed with the report while
+the complete acquire_date timestamp agreed.
+
+MCP stdio on the Mac with an isolated test profile searched 14 local databases
+(406 results, no skipped databases), filtered by date and sample ID, retrieved
+one exact run and fetched its plot. Requests 20261218_094803_415_ff25,
+20261218_094805_059_16a9 and 20261218_094806_915_0ca8 used temporary storage.
+A locally built wheel also searched all 14 files and read a detail record.
+147 Python tests passed, one viewer check skipped without a display. Three
+Node tests passed. Installed Windows C7 and interactive R9 remain open.
+
+### December 18, legacy arrays and settings
+
+[Settings and legacy evidence](mdb.md#interpreting-measurement-settings) records
+the manual mappings, cohort differences and alternative grid tests. MCP stdio
+filtered 14 wet and 392 dry runs from the local copies. ExampleDB wet and dry
+retrievals returned 70 native values, 64 and 50 provisional channels respectively,
+and labeled plots via get_file. Requests 20261218_095456_597_0251 and
+20261218_095458_659_f862 used temporary local storage. No PC access.
+
+### December 18, R10 DAT comparison
+
+[DAT recovery evidence](dat.md) covers both local MDB folders. Stdio MCP
+requests 20261218_100111_292_1b4e and 20261218_100111_508_574a enumerated
+382 exports and retrieved one with both detector arrays. MDB detail
+20261218_100113_568_f98a returned both arrays as well. Requests used an
+isolated temporary profile. No Windows deployment or live acquisition.
+
+### December 18, R11 calculated perspectives
+
+[Offline evidence](perspectives.md) includes all 700 PDF rows and 280 DAT
+percentiles. The local stdio client retrieved a calculated DAT Area page
+(20261218_100645_555_0642) and MDB Number page (20261218_100647_403_b901).
+Both returned 50 channels with basis-labeled plots. Temporary local profile.
+165 Python tests passed, one viewer test skipped without a display.
+
+### December 18, R12 mode estimates
+
+[Peak audit](perspectives.md#peak-separation) compared 420 peaks across 195
+multi-mode DATs. Local stdio request 20261218_101529_331_8e85 returned all
+five shares of the March 10 example correctly. Request 20261218_101531_387_6e81
+returned calculated Number peaks from an MDB. The isolated test profile was
+temporary. 170 Python tests passed and one viewer test skipped without a display.
+
+## December 21 reconnection
+
+2026-12-21, P2. SSH hostname and interactive RDP both passed after December 18
+timeouts. Balanced AC sleep timeout was zero (Never), DC 180 seconds. This
+snapshot cannot establish the cause of the outage or long-term reliability.
+Windows VERSION.txt reported psat 2026.12.19.5. FLEX 12.2.0.0, SerialLoom
+0.5.1 and the December 16 FLEX Link pilot remain present. Sync and COM3
+reported healthy. ExportData still held 382 DATs and 13 CSVs.
+
+With FLEX closed, only COM1 and COM3 were present initially. Starting the
+saved connection by CLI alone returned 3. Launching SerialLoom in the active
+RDP desktop restored COM4 and COM5 but the first pilot test failed from
+psat to FLEX. In that same desktop, running
+`serialloom-cli.exe start PSA-FLEX-pilot` returned 0. The installed pilot
+`flex_link.py pair COM4 COM5` then passed both directions over SSH.
+Temporary interactive launch tasks were removed. Autostart remains off.
+Port presence alone does not establish a working connection. Repeat P2
+with FLEX closed before R0. No physical port was opened by the pilot.

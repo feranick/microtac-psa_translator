@@ -3,8 +3,7 @@
 psat was generated from labt's translator template (labt 2026.12.17.7). It already runs, end to end, on a
 simulated instrument: the study format and its validation, a request in its own process, the instrument lock (one
 request at a time, whoever's), the go-ahead of a person before anything moves, STOP, the MCP server, the facility
-mode (policy, usage, sessions, the session window, the admin page) and its own labt-client release. What is left is
-the PSA itself. This guide says how the three translators before it did that part, and what they learned.
+mode (policy, usage, sessions, the session window, the admin page) and its own labt-client release. For current PSA implementation and commissioning status, see [TESTING.md](TESTING.md#resume-here). This guide says how the three translators before it did that part, and what they learned.
 
 ## 1. Who does what
 

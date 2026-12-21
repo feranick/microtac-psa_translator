@@ -27,7 +27,7 @@ psat-mcp = "psa_translator.mcp_server:main"
 packages = ["psa_translator", "psa_translator.sim"]
 
 [tool.setuptools.package-data]
-"psa_translator" = ["read_sops.ps1"]
+"psa_translator" = ["read_sops.ps1", "mdb_reader.cjs"]
 "psa_translator.sim" = ["*.csv", "*.json"]
 
 [tool.setuptools.dynamic]

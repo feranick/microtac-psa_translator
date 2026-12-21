@@ -1,7 +1,7 @@
 """The size distribution as labt draws it: the plot page of a result (runner) and the view window (viewer).
 
-One function, so both show the same series: FLEX's 50 channels, by size, under FLEX's own names and units
-("Size(um)", "%Chan", "% Pass"), every channel as FLEX wrote it (nothing interpolated, rescaled or fitted).
+Export and display plots use the supplied channels. MDB plots identify reconstructed
+or provisional volume projections separately from historical FLEX tables.
 """
 from __future__ import annotations
 
@@ -27,6 +27,14 @@ def meta(res: dict) -> dict:
     """What identifies the data under the plot: the export (or the display) it came from, as FLEX named it."""
     keys = (("source", "source"), ("record", "Db Rec#"), ("acquired_local", "acquired (local)"), ("title", "Title"),
             ("sample_id_1", "ID 1"), ("sample_id_2", "ID 2"), ("sha256", "sha256"), ("simulated", "simulated"))
+    if res.get("projection", {}).get("status") == "calculated":
+        keys += (("run_data_id", "MDB run_data_id"), ("distribution", "Stored distribution"))
+        return {**{label: str(res[k]) for k, label in keys if res.get(k) is not None},
+                "Calculated basis": res["projection"]["basis"]}
+    if "run_data_id" in res:
+        keys += (("run_data_id", "MDB run_data_id"),)
+        return {**{label: str(res[k]) for k, label in keys if res.get(k) is not None},
+                "volume projection": res["projection"]["status"]}
     return {label: str(res[k]) for k, label in keys if res.get(k) is not None}
 
 
@@ -35,7 +43,12 @@ def of(res: dict) -> dict | None:
     if not res.get("channels"):
         return None
     # no y label: whether %Chan is by volume, number or area is the SOP's, and the export does not say
-    return {"title": title(res), "unit": UNIT, "x_label": X_LABEL,
+    heading = title(res)
+    if res.get("projection", {}).get("status") == "calculated":
+        heading = f"Calculated {res['projection']['basis']} distribution — {heading}"
+    if res.get("projection", {}).get("status") == "provisional_70":
+        heading = "Provisional volume projection (nominal sizes) — " + heading
+    return {"title": heading, "unit": UNIT, "x_label": X_LABEL,
             "series": series(res["channels"]), "meta": meta(res)}
 
 

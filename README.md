@@ -1,9 +1,33 @@
 # psat: the PSA for LLM-based tools
 
-psat reads Microtrac Sync exports, saved SOP names and the current FLEX 12.2.0 display.
+psat reads archived FLEX databases, Microtrac Sync exports, saved SOP names and the current FLEX 12.2.0 display.
 The CLI and MCP server share read-only workflows for admins and single mode. The two live
 reads are under commissioning. Agents cannot send arbitrary commands, change SOPs,
 start measurements or stop the analyzer.
+
+**Resuming commissioning?** Start with the [remote checklist](TESTING.md#resume-here) and [archive findings](docs/commissioning.md#archive-audit).
+
+## Search historical samples
+
+Use `database_search` to search across local MDB copies by sample identifiers,
+title, SOP, material, carrier, filename or acquisition dates. Use `database_result`
+with the returned database, run_data_id and sha256 for peaks, percentiles,
+measurement settings and optional channels. Read the [setup and mapping notes](docs/mdb.md)
+before interpreting reconstructed channels. Try `PSAT_MODE=sim psat run examples/database.json --wait 40`.
+
+## Recover a DAT export
+
+Use `dat_search` and `dat_result` for [dry Sync DAT files](docs/dat.md) in
+`PSAT_EXPORT_DIR`. Search returns file snapshots. Retrieval also works when
+the original database is unavailable. Both MDB and DAT details support
+`detectors: true` for raw set-zero and run arrays.
+
+## Compare particle size distributions
+
+Use [calculated perspectives](docs/perspectives.md) on the same DAT or MDB result.
+Set `perspective` to `volume`, `area` or `number` and `channels` to true.
+The plot and table use the requested basis. Calculated percentiles are estimates.
+Read [estimated peaks](docs/perspectives.md#peak-separation) under `projection.estimated_peaks`. The stored summary and peaks keep their original meaning.
 
 ## Read a result
 

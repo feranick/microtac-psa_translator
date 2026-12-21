@@ -28,6 +28,19 @@ the current SOP from a measurement, saved chooser snapshot or sample ID.
 Use display_result only for an idle Sync display with Remote Control active and dialogs closed.
 Never combine a live display read with a record by assumption. On failed read or local control stop,
 report the reason and leave control with the operator. Never automatically retry.
+For archived samples use database_search, then database_result with database, run_data_id and sha256 from
+the same match. Ask which sample if ambiguous. Check search_complete, next_offset and projection status.
+Report local acquisition time and historical settings only. Distinguish native volume from reconstructed rows.
+Treat provisional_70 sizes as inferred nominal edges. Never claim a paired export or verified tail.
+Stored settings may contain inactive defaults. For dry runs do not use stored_carrier as the actual medium.
+The stored distribution can differ from a later report. Archive cohort labels are examples, not run-specific proof.
+For dry Sync DAT files use dat_search then dat_result with source and sha256. Count files separately from runs.
+Original record numbers can be absent or shared across databases. Do not infer database identity.
+RMS residual is a fraction. Native volume, standard edges and raw detector readings are different arrays.
+For dat_result or database_result use perspective=area, number or volume to calculate a distribution.
+Name the calculated basis. projection.estimated_peaks gives coarse-to-fine estimates of peak share,
+diameter and width on that basis. Top-level peaks and statistics remain as stored. Label estimates,
+including projection.estimated_percentiles_um and projection.estimated_sd_um, and surface warnings.
 Use last_result for a summary. For every channel use result with its source and channels=true. Check that sha256
 matches before combining reads. Report record, acquisition time, source and simulated status. Sample IDs are
 labels, never proof of SOP. A historical export says nothing about present readiness or a new run completing.

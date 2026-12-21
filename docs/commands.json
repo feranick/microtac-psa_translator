@@ -2,7 +2,7 @@
   "schema": 3,
   "model": "Sync",
   "flex": "12.2.0",
-  "date": "2026-12-16",
+  "date": "2026-12-18",
   "source": "flex_remote_control.md",
   "evidence": "commissioning.md",
   "plan": "../TESTING.md",
@@ -139,6 +139,54 @@
     {"bytes":"7","argument":"","name":"zeta","test":"R4","status":"inapplicable","expected":"K + data","observed":null,"label":"709","tx_hex":"37 09"}
   ],
   "other_sources": [
+    {
+      "source": "Estimated modes of calculated standard distribution",
+      "test": "R12",
+      "kind": "read",
+      "status": "observed",
+      "workflows": ["dat_result", "database_result"],
+      "scope": "Empirical 50-bin split and peak quantiles under projection.estimated_peaks. See perspectives.md."
+    },
+    {
+      "source": "Calculated standard distribution from native volume",
+      "test": "R11",
+      "kind": "read",
+      "status": "observed",
+      "workflows": ["dat_result", "database_result"],
+      "scope": "Optional volume, area or number perspective on 72-entry snapshots. See perspectives.md."
+    },
+    {
+      "source": "FLEX 12.2.0 en-US dry Sync DAT",
+      "test": "R10",
+      "kind": "read",
+      "status": "verified",
+      "workflows": ["dat_search", "dat_result"],
+      "scope": "Offline archive and local MCP only. See dat.md for supported offsets and recovery."
+    },
+    {
+      "source": "Local FLEX MDB copy",
+      "test": "R8",
+      "kind": "read",
+      "status": "observed",
+      "workflows": ["database_search", "database_result"],
+      "scope": "Local MDB copies via psat CLI and MCP. See mdb.md for projection limits and CSV matching."
+    },
+    {
+      "source": "FLEX database recall",
+      "test": "R9",
+      "kind": "read",
+      "status": "untested",
+      "workflows": [],
+      "scope": "Manual UI recall. No automatic selection or assumed export."
+    },
+    {
+      "source": "Plot page via get_file",
+      "test": "C6",
+      "kind": "read",
+      "status": "untested",
+      "workflows": ["last_result", "result", "display_result"],
+      "scope": "Fresh chat pending. psat view reads the newest export independently of UI selection."
+    },
     {
       "source": "FLEX saved SOP control",
       "test": "R6",
